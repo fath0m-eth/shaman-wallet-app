@@ -87,6 +87,10 @@ install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/monero_c/release/x86_64-w6
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/monero_c/release/x86_64-w64-mingw32/libwownero_wallet2_api_c.dll" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" RENAME "libwownero_wallet2_api_c.dll"
   COMPONENT Runtime)
 
+# Shaman ledger engine (scripts/windows/build_shaman_ledger.sh). OPTIONAL until the app depends on it.
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/shaman_ledger/release/x86_64-w64-mingw32/shaman_ledger.dll" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  OPTIONAL COMPONENT Runtime)
+
 if(PLUGIN_BUNDLED_LIBRARIES)
   install(FILES "${PLUGIN_BUNDLED_LIBRARIES}"
     DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"

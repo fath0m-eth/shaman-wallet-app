@@ -138,6 +138,16 @@ install(
   COMPONENT Runtime
 )
 
+# Shaman ledger engine (scripts/linux/build_shaman_ledger.sh). OPTIONAL until the app depends on it.
+execute_process(COMMAND rustc -vV OUTPUT_VARIABLE RUSTC_VV ERROR_QUIET)
+string(REGEX MATCH "host: ([^\n]+)" _ "${RUSTC_VV}")
+install(
+  FILES "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/shaman_ledger/release/${CMAKE_MATCH_1}/libshaman_ledger.so"
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  OPTIONAL
+  COMPONENT Runtime
+)
+
 install(
   FILES "${MONERO_C_RELEASE_DIR}/libwownero_wallet2_api_c.so"
   DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
