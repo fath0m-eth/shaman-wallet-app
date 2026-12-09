@@ -17,6 +17,8 @@ import 'src/models.dart';
 
 export 'src/library.dart' show shamanLedgerLibPath;
 export 'src/models.dart';
+export 'src/records.dart';
+export 'src/decimal.dart' show isDecimal, decNormalize;
 
 class ShamanLedger {
   ShamanLedger._(this._b);

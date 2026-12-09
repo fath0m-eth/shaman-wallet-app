@@ -18,6 +18,7 @@ class SettingActions {
   });
 
   static List<SettingActions> all = [
+    shamanLedgerAction,
     connectionSettingAction,
     walletSettingAction,
     addressBookSettingAction,
@@ -30,6 +31,16 @@ class SettingActions {
     otherSettingAction,
     supportSettingAction,
   ];
+
+  // Shaman tax ledger. Plain English label until the app's translations are reworked.
+  static SettingActions shamanLedgerAction = SettingActions._(
+    key: ValueKey('dashboard_page_menu_widget_shaman_ledger_button_key'),
+    name: (context) => 'Tax ledger',
+    image: 'assets/images/open_book_menu.png',
+    onTap: (BuildContext context) {
+      Navigator.of(context).pushNamed(Routes.shamanLedger);
+    },
+  );
 
   static SettingActions silentPaymentsSettingAction = SettingActions._(
     key: ValueKey('dashboard_page_menu_widget_silent_payment_settings_button_key'),

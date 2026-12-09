@@ -235,3 +235,6 @@ android/.kotlin
 scripts/.cache
 pubspec.lock
 scripts/shaman_ledger/
+
+# Test output of cw_shaman_ledger
+cw_shaman_ledger/build/
