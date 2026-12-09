@@ -235,3 +235,7 @@ android/.kotlin
 scripts/.cache
 pubspec.lock
 scripts/shaman_ledger/
+
+# Windows build outputs (scripts/windows/build_native_wsl.sh, build_windows.ps1)
+scripts/windows/mweb/
+cw_mweb/.ffigen_config.windows.yaml

@@ -1,4 +1,6 @@
 @echo off
+REM Prefer scripts\windows\build_windows.ps1 (see docs\builds\WINDOWS.md): it also runs the
+REM steps this script misses (graphics, MWEB bindings, torch_dart/reown setup) and stops on errors.
 set cw_win_app_config=--monero --bitcoin --ethereum --polygon --nano --bitcoinCash --solana --tron --dogecoin --base --arbitrum --bsc --robinhood
 set cw_root=%cd%
 set cw_archive_name=Cake Wallet.zip
@@ -24,7 +26,7 @@ IF NOT EXIST "%secrets_file_path%" (
 ) ELSE (echo === Using previously/already generated secrets file: %secrets_file_path% ===)
 
 echo === Generating mobx models ===
-for /d %%i in (cw_core cw_monero cw_bitcoin cw_evm cw_nano cw_bitcoin_cash cw_solana cw_tron cw_zcash.) do (
+for /d %%i in (cw_core cw_monero cw_bitcoin cw_evm cw_nano cw_bitcoin_cash cw_solana cw_tron cw_dogecoin cw_zcash .) do (
     cd %%i
     call flutter pub get > nul
     call dart run build_runner build --delete-conflicting-outputs > nul
