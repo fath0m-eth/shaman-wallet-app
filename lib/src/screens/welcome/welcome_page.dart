@@ -1,4 +1,3 @@
-import 'package:cake_wallet/src/widgets/cake_image_widget.dart';
 import 'package:cake_wallet/src/widgets/scrollable_with_bottom_section.dart';
 import 'package:cake_wallet/utils/responsive_layout_util.dart';
 import 'package:flutter/material.dart';
@@ -10,9 +9,6 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:cake_wallet/src/widgets/gradient_background.dart';
 
 class WelcomePage extends BasePage {
-  static const aspectRatioImage = 1.5;
-  final welcomeImageLight = 'assets/new-ui/hero/welcome_wallet_light.svg';
-  final welcomeImageDark = 'assets/new-ui/hero/welcome_wallet_dark.svg';
 
   @override
   String? get title => S.current.wallet;
@@ -44,7 +40,6 @@ class WelcomePage extends BasePage {
 
   @override
   Widget body(BuildContext context) {
-    final welcomeImage = currentTheme.isDark ? welcomeImageDark : welcomeImageLight;
 
     return ScrollableWithBottomSection(
       content: Container(
@@ -58,13 +53,9 @@ class WelcomePage extends BasePage {
             children: <Widget>[
               Column(
                 children: <Widget>[
-                  AspectRatio(
-                    aspectRatio: aspectRatioImage,
-                    child: FittedBox(
-                      fit: BoxFit.contain,
-                      child: CakeImageWidget(imageUrl: welcomeImage),
-                    ),
-                  ),
+                  // Shaman: logo tile instead of Cake's illustration.
+                  Image.asset('assets/images/shaman_app_icon.png',
+                      width: 128, height: 128, filterQuality: FilterQuality.high),
                   Padding(
                     padding: EdgeInsets.only(top: 48),
                     child: highlightText(
