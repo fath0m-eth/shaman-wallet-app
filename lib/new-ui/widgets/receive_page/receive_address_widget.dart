@@ -23,7 +23,7 @@ class ReceiveAddressWidget extends StatelessWidget {
               fontSize: 15,
               fontWeight: FontWeight.w500,
               color: Theme.of(context).colorScheme.onSurface,
-              fontFamily: "IBM Plex Mono"),
+              fontFamily: "JetBrains Mono"),
         ),
       ),
     ));

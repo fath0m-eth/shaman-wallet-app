@@ -1,7 +1,7 @@
 import 'package:cake_wallet/utils/feature_flag.dart';
 import 'package:flutter/material.dart';
 
-const wixFont = "Wix Madefor Text";
+const wixFont = "Inter"; // Shaman design font (name kept to limit churn)
 
 TextStyle textXxSmall({Color? color}) => _cakeRegular(10, color);
 

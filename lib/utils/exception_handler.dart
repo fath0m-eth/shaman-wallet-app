@@ -25,7 +25,7 @@ class ExceptionHandler {
   static bool _hasError = false;
   static const _coolDownDurationInDays =
       bool.fromEnvironment('hasDevOptions', defaultValue: kDebugMode || kProfileMode) ? 0 : 7;
-  static const _supportEmail = "support@cakewallet.com";
+  // Shaman: error reports no longer go to Cake Wallet's support address; the user picks the recipient.
   static const _reportSubject = "Mobile App Issue";
   static File? _file;
 
@@ -95,7 +95,7 @@ class ExceptionHandler {
 
       final MailOptions mailOptions = MailOptions(
         subject: _reportSubject,
-        recipients: [_supportEmail],
+        recipients: const [],
         attachments: [_file!.path],
       );
 
@@ -124,7 +124,7 @@ class ExceptionHandler {
       fileName: "error.txt",
       context: context,
       subject: _reportSubject,
-      text: _supportEmail,
+      text: _reportSubject,
     );
 
     if (result.status == ShareResultStatus.success) {

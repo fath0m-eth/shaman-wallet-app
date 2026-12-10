@@ -167,7 +167,9 @@ class _NewDashboardState extends State<NewDashboard> {
   }
 
   void _showChangelog(BuildContext context) async {
-    if(CiBuildOverlay.isCiBuild) {
+    // Shaman: off until Shaman has its own release notes. The popup's text and
+    // "View more info" link are Cake Wallet's (assets/new-ui/changelog/).
+    if (CiBuildOverlay.isCiBuild || true) {
       return;
     }
 

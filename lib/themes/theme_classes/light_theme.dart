@@ -11,91 +11,99 @@ class LightTheme extends MaterialThemeBase {
   ThemeMode get themeMode => ThemeMode.light;
 
   @override
-  Color get primaryColor => const Color(0xFF2D9EFA);
+  Color get primaryColor => const Color(0xFF0E8A44);
 
   @override
-  Color get secondaryColor => const Color(0xFF625C64);
+  Color get secondaryColor => const Color(0xFF0B7F84);
 
   @override
-  Color get tertiaryColor => const Color(0xFFBFCBDE);
+  Color get tertiaryColor => const Color(0xFFC9D6CC);
 
   @override
-  Color get errorColor => const Color(0xFFF9434C);
+  Color get errorColor => const Color(0xFFD93A47);
 
   @override
-  Color get surfaceColor => const Color(0xFFEDEDFA);
+  Color get surfaceColor => const Color(0xFFF3F7F4);
 
   @override
+  // Shaman palette, light variant of shaman-wallet docs/design/WORKFLOW.md.
   ColorScheme get colorScheme => ColorScheme.light(
         primary: primaryColor,
         onPrimary: const Color(0xFFFFFFFF),
-        primaryContainer: const Color(0xFF403747),
-        onPrimaryContainer: const Color(0xFFD5C8DC),
+        primaryContainer: const Color(0xFF12341F),
+        onPrimaryContainer: const Color(0xFFBFF8D4),
         secondary: secondaryColor,
         onSecondary: const Color(0xFFFFFFFF),
-        secondaryContainer: const Color(0xFFE1E4EA),
-        onSecondaryContainer: const Color(0xFF4C474E),
+        secondaryContainer: const Color(0xFFE3ECE5),
+        onSecondaryContainer: const Color(0xFF243028),
         tertiary: tertiaryColor,
         onTertiary: const Color(0xFFFFFFFF),
-        tertiaryContainer: const Color(0xFF35404A),
-        onTertiaryContainer: const Color(0xFFC5D7E5),
+        tertiaryContainer: const Color(0xFF223026),
+        onTertiaryContainer: const Color(0xFFC9D6CC),
         error: errorColor,
         onError: const Color(0xFFFFFFFF),
-        errorContainer: const Color(0x2EF9434C),
-        onErrorContainer: const Color(0xFFE43D3D),
+        errorContainer: const Color(0x2ED93A47),
+        onErrorContainer: const Color(0xFFB3202D),
         surface: surfaceColor,
-        surfaceDim: const Color(0xFFE7E7FD),
-        onSurface: const Color(0xFF28222E),
-        onSurfaceVariant: const Color(0xFF857D8D),
-        surfaceContainerLowest: Color(0xFFD5D5EB),
-        surfaceContainerLow: Color(0xFFD5D5EB),
+        surfaceDim: const Color(0xFFE6EEE8),
+        onSurface: const Color(0xFF0A0D0B),
+        onSurfaceVariant: const Color(0xFF5B6B60),
+        surfaceContainerLowest: Color(0xFFE3ECE5),
+        surfaceContainerLow: Color(0xFFE3ECE5),
         surfaceContainer: Color(0xFFFFFFFF),
-        surfaceContainerHigh: Color(0xFFF2F2FC),
-        surfaceContainerHighest: Color(0xFFDADAED),
+        surfaceContainerHigh: Color(0xFFEEF4EF),
+        surfaceContainerHighest: Color(0xFFDCE6DE),
         onInverseSurface: Color(0xFFFAFAFA),
-        outline: const Color(0xFF7B757C),
-        outlineVariant: const Color(0xFFEDEDF6),
+        outline: const Color(0xFF6F7F74),
+        outlineVariant: const Color(0xFFE3ECE5),
       );
 
   @override
   TextTheme get textTheme => TextTheme(
         displayLarge: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 57,
           fontWeight: FontWeight.w400,
           letterSpacing: -0.25,
           color: colorScheme.onSurface,
         ),
         displayMedium: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 45,
           fontWeight: FontWeight.w400,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         displaySmall: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 36,
           fontWeight: FontWeight.w400,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         headlineLarge: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 22,
           fontWeight: FontWeight.w600,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         headlineMedium: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 18,
           fontWeight: FontWeight.w600,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         headlineSmall: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 14,
           fontWeight: FontWeight.w600,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         titleLarge: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 22,
           fontWeight: FontWeight.w500,
           letterSpacing: 0,
@@ -151,7 +159,8 @@ class LightTheme extends MaterialThemeBase {
         ),
       );
 
-  static const String fontFamily = 'Wix Madefor Text';
+  static const String fontFamily = 'Inter';
+  static const String monoFontFamily = 'JetBrains Mono';
   @override
   ThemeData get themeData => ThemeData(
         useMaterial3: true,

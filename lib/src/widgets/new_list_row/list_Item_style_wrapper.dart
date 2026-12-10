@@ -34,14 +34,14 @@ class ListItemStyleWrapper extends StatelessWidget {
     final textStyle = TextStyle(
       fontSize: 14,
       fontWeight: FontWeight.w400,
-      fontFamily: 'Wix Madefor Text',
+      fontFamily: 'Inter',
       color: theme.colorScheme.onSurface,
     );
 
     final labelStyle = TextStyle(
       fontSize: 14,
       fontWeight: FontWeight.w500,
-      fontFamily: 'Wix Madefor Text',
+      fontFamily: 'Inter',
       color: theme.colorScheme.onSurfaceVariant,
     );
 

@@ -1,25 +1,19 @@
-import "package:cake_wallet/entities/new_ui_entities/list_item/list_item_regular_row.dart";
 import "package:cake_wallet/generated/i18n.dart";
 import "package:cake_wallet/new-ui/widgets/new_primary_button.dart";
 import "package:cake_wallet/new-ui/widgets/receive_page/receive_top_bar.dart";
-import "package:cake_wallet/routes.dart";
 import "package:cake_wallet/src/widgets/alert_with_two_actions.dart";
 import "package:cake_wallet/src/widgets/base_alert_dialog.dart";
 import "package:cake_wallet/src/widgets/cake_image_widget.dart";
-import "package:cake_wallet/src/widgets/new_list_row/new_list_section.dart";
 import "package:cake_wallet/themes/core/theme_extension.dart";
 import "package:cake_wallet/utils/show_pop_up.dart";
 import "package:cake_wallet/wallet_type_utils.dart";
 import "package:flutter/material.dart";
-import "package:url_launcher/url_launcher.dart";
 
 class CallScamWarningSheet extends StatelessWidget {
   const CallScamWarningSheet({required this.onDontShowAgain, super.key});
 
   final VoidCallback onDontShowAgain;
 
-  static const _supportEmail = "support@cakewallet.com";
-  static const _supportTelegram = "cakewallet_bot";
 
   static Future<void> show(BuildContext context, {required VoidCallback onDontShowAgain}) =>
       showModalBottomSheet<void>(
@@ -121,48 +115,7 @@ class CallScamWarningSheet extends StatelessWidget {
                           ],
                         ),
                       ),
-                      _Card(
-                        child: Text(
-                          S.of(context).call_scam_sheet_contact_support,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: context.customColors.warningOutlineColor),
-                        ),
-                      ),
-                      NewListSections(
-                        sections: {
-                          "": [
-                            ListItemRegularRow(
-                              keyValue: "call_scam_sheet_email",
-                              label: S.of(context).email,
-                              trailingText: _supportEmail,
-                              showArrow: false,
-                              onTap: () => launchUrl(
-                                Uri(scheme: "mailto", path: _supportEmail),
-                                mode: LaunchMode.externalApplication,
-                              ),
-                            ),
-                            ListItemRegularRow(
-                              keyValue: "call_scam_sheet_telegram",
-                              label: "Telegram",
-                              trailingText: _supportTelegram,
-                              showArrow: false,
-                              onTap: () => launchUrl(
-                                Uri.https("t.me", _supportTelegram),
-                                mode: LaunchMode.externalApplication,
-                              ),
-                            ),
-                            ListItemRegularRow(
-                              keyValue: "call_scam_sheet_live_chat",
-                              label: S.of(context).live_chat,
-                              onTap: () => Navigator.of(context, rootNavigator: true)
-                                  .pushNamed(Routes.supportLiveChat),
-                            ),
-                          ],
-                        },
-                      ),
+                      // Shaman: Cake Wallet's support contacts (email, Telegram, live chat) removed.
                     ],
                   ),
                 ),

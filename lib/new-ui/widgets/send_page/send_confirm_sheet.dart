@@ -718,7 +718,7 @@ class _MultiSendAddressPreviewState extends State<MultiSendAddressPreview> {
               children: [
                 Text(
                   "${widget.index}:",
-                  style: const TextStyle(fontFamily: "IBM Plex Mono"),
+                  style: const TextStyle(fontFamily: "JetBrains Mono"),
                 ),
                 if (!_expanded)
                   Semantics(
@@ -740,7 +740,7 @@ class _MultiSendAddressPreviewState extends State<MultiSendAddressPreview> {
                         },
                         child: Text(middleTruncate(widget.address, 8, 8),
                             style: TextStyle(
-                                fontFamily: "IBM Plex Mono",
+                                fontFamily: "JetBrains Mono",
                                 color: Theme.of(context).colorScheme.primary))),
                   )
                 else
@@ -749,7 +749,7 @@ class _MultiSendAddressPreviewState extends State<MultiSendAddressPreview> {
                       evenTextStyle: TextStyle(
                           fontSize: 12,
                           color: Theme.of(context).colorScheme.onSurface,
-                          fontFamily: "IBM Plex Mono")),
+                          fontFamily: "JetBrains Mono")),
               ],
             ),
           ),

@@ -11,90 +11,100 @@ class DarkTheme extends MaterialThemeBase {
   ThemeMode get themeMode => ThemeMode.dark;
 
   @override
-  Color get primaryColor => const Color(0xFF91B0FF);
+  Color get primaryColor => const Color(0xFF3DF08A);
 
   @override
-  Color get secondaryColor => const Color(0xFFA1B9FF);
+  Color get secondaryColor => const Color(0xFF5CE1E6);
 
   @override
-  Color get errorColor => const Color(0xFFFFB4AB);
+  Color get errorColor => const Color(0xFFFF6B78);
 
   @override
-  Color get surfaceColor => const Color(0xFF1B284A);
+  Color get surfaceColor => const Color(0xFF0A0D0B);
 
   @override
-  Color get tertiaryColor => const Color(0xFF162028);
+  Color get tertiaryColor => const Color(0xFF111813);
 
   @override
   ColorScheme get colorScheme => ColorScheme.dark(
         primary: primaryColor,
-        onPrimary: const Color(0xFF002860),
-        primaryContainer: const Color(0xFF004C9E),
-        onPrimaryContainer: const Color(0xFFFFF3F0),
+        // Shaman palette: shaman-wallet docs/design/WORKFLOW.md, "Visual system".
+        onPrimary: const Color(0xFF06120A),
+        primaryContainer: const Color(0xFF12341F),
+        onPrimaryContainer: const Color(0xFFBFF8D4),
         secondary: secondaryColor,
-        onSecondary: const Color(0xFF0C1C58),
-        secondaryContainer: const Color(0xFF1A3C6C),
-        onSecondaryContainer: const Color(0xFFBACBFF),
+        onSecondary: const Color(0xFF00292B),
+        secondaryContainer: const Color(0xFF172019),
+        onSecondaryContainer: const Color(0xFFE6F2E9),
         tertiary: tertiaryColor,
-        onTertiary: const Color(0xFF2B373F),
-        tertiaryContainer: const Color(0xFF1F2832),
-        onTertiaryContainer: const Color(0xFFA8B3C6),
+        onTertiary: const Color(0xFFE6F2E9),
+        tertiaryContainer: const Color(0xFF172019),
+        onTertiaryContainer: const Color(0xFF8FA396),
         error: errorColor,
-        onError: const Color(0xFFB71919),
-        errorContainer: const Color(0xFFC53636),
-        onErrorContainer: const Color(0xFFFFDAD6),
+        onError: const Color(0xFF3B0009),
+        errorContainer: const Color(0xFF5C1720),
+        onErrorContainer: const Color(0xFFFFDADD),
         surface: surfaceColor,
-        onSurface: const Color(0xFFD7E2F7),
-        surfaceDim: const Color(0xFF0F1A36),
-        onSurfaceVariant: const Color(0xFF8C9FBB),
-        surfaceContainerLowest: Color(0xFF171C30),
-        surfaceContainerLow: Color(0xFF2D385C),
-        surfaceContainer: Color(0xFF24335B),
-        surfaceContainerHigh: Color(0xFF2A3E73),
-        surfaceContainerHighest: Color(0xFF334C8C),
-        outline: const Color(0xFF9EACC1),
-        outlineVariant: const Color(0xFF2A3E73),
+        onSurface: const Color(0xFFE6F2E9),
+        surfaceDim: const Color(0xFF070908),
+        onSurfaceVariant: const Color(0xFF8FA396),
+        surfaceContainerLowest: const Color(0xFF0D110E),
+        surfaceContainerLow: const Color(0xFF111813),
+        surfaceContainer: const Color(0xFF141C16),
+        surfaceContainerHigh: const Color(0xFF172019),
+        surfaceContainerHighest: const Color(0xFF223026),
+        outline: const Color(0xFF5E7266),
+        outlineVariant: const Color(0xFF223026),
       );
-  static const String fontFamily = 'Wix Madefor Text';
+  // Shaman design: Inter for body text, JetBrains Mono for headings and numbers.
+  static const String fontFamily = 'Inter';
+  static const String monoFontFamily = 'JetBrains Mono';
   @override
   TextTheme get textTheme => TextTheme(
         displayLarge: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 57,
           fontWeight: FontWeight.w400,
           letterSpacing: -0.25,
           color: colorScheme.onSurface,
         ),
         displayMedium: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 45,
           fontWeight: FontWeight.w400,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         displaySmall: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 36,
           fontWeight: FontWeight.w400,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         headlineLarge: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 22,
           fontWeight: FontWeight.w600,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         headlineMedium: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 18,
           fontWeight: FontWeight.w600,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         headlineSmall: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 14,
           fontWeight: FontWeight.w600,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         titleLarge: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 22,
           fontWeight: FontWeight.w500,
           letterSpacing: 0,
@@ -227,7 +237,7 @@ class DarkTheme extends MaterialThemeBase {
       );
 
   @override
-  String get title => 'Dark Theme';
+  String get title => 'Shaman Dark';
 
   @override
   ThemeType get type => ThemeType.dark;

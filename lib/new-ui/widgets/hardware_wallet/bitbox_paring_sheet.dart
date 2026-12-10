@@ -56,7 +56,7 @@ class HardwareWalletBitboxParingSheet extends StatelessWidget {
                           fontSize: 20,
                           height: 1.5,
                           fontWeight: FontWeight.w600,
-                          fontFamily: "IBM Plex Mono",
+                          fontFamily: "JetBrains Mono",
                           letterSpacing: 2,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),

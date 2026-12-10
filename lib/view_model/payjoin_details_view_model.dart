@@ -4,7 +4,6 @@ import 'package:cake_wallet/bitcoin/bitcoin.dart';
 import 'package:cake_wallet/generated/i18n.dart';
 import 'package:cake_wallet/src/screens/trade_details/trade_details_list_card.dart';
 import 'package:cake_wallet/src/screens/trade_details/trade_details_status_item.dart';
-import 'package:cake_wallet/src/screens/transaction_details/blockexplorer_list_item.dart';
 import 'package:cake_wallet/src/screens/transaction_details/standart_list_item.dart';
 import 'package:cake_wallet/src/screens/transaction_details/transaction_details_list_item.dart';
 import 'package:cake_wallet/themes/core/theme_store.dart';
@@ -14,7 +13,6 @@ import 'package:cw_core/transaction_info.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mobx/mobx.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 part 'payjoin_details_view_model.g.dart';
 
@@ -76,18 +74,7 @@ abstract class PayjoinDetailsViewModelBase with Store {
           value: payjoinSession.txId!,
           key: ValueKey('standard_list_item_transaction_details_id_key'),
         ),
-        BlockExplorerListItem(
-          title: S.current.view_in_block_explorer,
-          value: '${S.current.view_transaction_on}mempool.space',
-          onTap: () async {
-            try {
-              final uri = Uri.parse('https://mempool.cakewallet.com/tx/${payjoinSession.txId!}');
-              if (await canLaunchUrl(uri))
-                await launchUrl(uri, mode: LaunchMode.externalApplication);
-            } catch (e) {}
-          },
-          key: ValueKey('block_explorer_list_item_wallet_type_key'),
-        )
+        // Shaman: block explorer link removed (it went to Cake's mempool.cakewallet.com).
       ]
     ]);
 

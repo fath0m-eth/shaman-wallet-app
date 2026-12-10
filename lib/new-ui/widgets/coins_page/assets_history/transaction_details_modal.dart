@@ -177,6 +177,7 @@ class _TransactionDetailsModalState extends State<TransactionDetailsModal> {
                                 Observer(
                                   builder: (_) => NewListSections(
                                     sections: {
+                                      if (widget.transactionDetailsViewModel.hasExplorer)
                                       "view tx": [
                                         ListItemRegularRow(
                                           keyValue: "view tx on",
@@ -259,7 +260,7 @@ class _TransactionDetailsModalState extends State<TransactionDetailsModal> {
   Widget _segmentedAddressList(String value) {
     final style = TextStyle(
       fontSize: 12,
-      fontFamily: "IBM Plex Mono",
+      fontFamily: "JetBrains Mono",
       color: Theme.of(context).colorScheme.onSurface,
     );
     final lines = value

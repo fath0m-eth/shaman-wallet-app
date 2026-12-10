@@ -25,8 +25,6 @@ class Setup2FAQRPage extends BasePage {
   Widget body(BuildContext context) {
     final copyImage = Image.asset('assets/images/copy_content.png',
         height: 16, width: 16, color: Theme.of(context).colorScheme.onSurface);
-    final cake2FAHowToUseUrl = Uri.parse(
-        'https://docs.cakewallet.com/features/advanced/authentication/#enabling-cake-2fa');
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
@@ -164,21 +162,7 @@ class Setup2FAQRPage extends BasePage {
           SizedBox(height: 8),
           StandardListSeparator(),
           SizedBox(height: 16),
-          GestureDetector(
-              onTap: () => _launchUrl(cake2FAHowToUseUrl),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(S.current.how_to_use,
-                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                          decoration: TextDecoration.underline,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          color: Theme.of(context).colorScheme.onSurface)),
-                  Icon(Icons.info_outline, size: 20, color: Theme.of(context).colorScheme.onSurface)
-                ],
-              )),
+          // Shaman: "How to use" opened Cake Wallet's docs; removed.
           Spacer(flex: 5),
           PrimaryButton(
             onPressed: () {
