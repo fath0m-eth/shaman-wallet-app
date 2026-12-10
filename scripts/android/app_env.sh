@@ -20,7 +20,7 @@ MONERO_COM_BUNDLE_ID="com.monero.app"
 MONERO_COM_PACKAGE="com.monero.app"
 MONERO_COM_SCHEME="monero.com"
 
-CAKEWALLET_NAME="Cake Wallet"
+CAKEWALLET_NAME="Shaman Wallet"
 CAKEWALLET_VERSION="6.6.0"
 CAKEWALLET_BUILD_NUMBER=4432
 CAKEWALLET_BUNDLE_ID="com.cakewallet.cake_wallet"
