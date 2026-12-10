@@ -151,7 +151,7 @@ class LightTheme extends MaterialThemeBase {
         ),
       );
 
-  static const String fontFamily = 'Wix Madefor Text';
+  static const String fontFamily = 'Inter';
   @override
   ThemeData get themeData => ThemeData(
         useMaterial3: true,

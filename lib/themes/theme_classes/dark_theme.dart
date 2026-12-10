@@ -56,46 +56,55 @@ class DarkTheme extends MaterialThemeBase {
         outline: const Color(0xFF5E7266),
         outlineVariant: const Color(0xFF223026),
       );
-  static const String fontFamily = 'Wix Madefor Text';
+  // Shaman design: Inter for body text, JetBrains Mono for headings and numbers.
+  static const String fontFamily = 'Inter';
+  static const String monoFontFamily = 'JetBrains Mono';
   @override
   TextTheme get textTheme => TextTheme(
         displayLarge: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 57,
           fontWeight: FontWeight.w400,
           letterSpacing: -0.25,
           color: colorScheme.onSurface,
         ),
         displayMedium: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 45,
           fontWeight: FontWeight.w400,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         displaySmall: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 36,
           fontWeight: FontWeight.w400,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         headlineLarge: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 22,
           fontWeight: FontWeight.w600,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         headlineMedium: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 18,
           fontWeight: FontWeight.w600,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         headlineSmall: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 14,
           fontWeight: FontWeight.w600,
           letterSpacing: 0,
           color: colorScheme.onSurface,
         ),
         titleLarge: TextStyle(
+          fontFamily: monoFontFamily,
           fontSize: 22,
           fontWeight: FontWeight.w500,
           letterSpacing: 0,

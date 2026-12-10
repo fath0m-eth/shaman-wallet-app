@@ -79,7 +79,7 @@ class BlackTheme extends MaterialThemeBase {
         outlineVariant: const Color(0xFF2F2D2F),
       );
 
-  static const String fontFamily = 'Wix Madefor Text';
+  static const String fontFamily = 'Inter';
 
   @override
   TextTheme get textTheme => TextTheme(

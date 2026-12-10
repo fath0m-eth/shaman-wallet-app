@@ -160,7 +160,7 @@ class _L2SendExternalModalState extends State<L2SendExternalModal> {
                           address: output.address,
                           evenTextStyle: TextStyle(
                               color: Theme.of(context).colorScheme.onSurface,
-                              fontFamily: "IBM Plex Mono"),
+                              fontFamily: "JetBrains Mono"),
                           textAlign: TextAlign.center),
                       Container(
                           decoration: BoxDecoration(

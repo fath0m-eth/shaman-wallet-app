@@ -110,7 +110,7 @@ class BridgeDetailPage extends StatelessWidget {
           address: item.value,
           evenTextStyle: TextStyle(
               fontSize: 12,
-              fontFamily: "IBM Plex Mono",
+              fontFamily: "JetBrains Mono",
               color: Theme.of(context).colorScheme.onSurface));
     }
 
@@ -154,7 +154,7 @@ class BridgeDetailPage extends StatelessWidget {
       item.value.capitalized(),
       style: TextStyle(
         fontWeight: FontWeight.w400,
-        fontFamily: 'Wix Madefor Text',
+        fontFamily: 'Inter',
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );

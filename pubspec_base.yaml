@@ -317,6 +317,27 @@ flutter:
     - assets/new-ui/charts_sort_criteria/
 
   fonts:
+    # Shaman Wallet design fonts (SIL Open Font License; licenses next to the files).
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter/Inter-Regular.ttf
+        - asset: assets/fonts/Inter/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter/Inter-Bold.ttf
+          weight: 700
+
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/JetBrains_Mono/JetBrainsMono-Regular.ttf
+        - asset: assets/fonts/JetBrains_Mono/JetBrainsMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/JetBrains_Mono/JetBrainsMono-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/JetBrains_Mono/JetBrainsMono-Bold.ttf
+          weight: 700
+
     - family: Wix Madefor Text
       fonts:
         - asset: assets/fonts/WixMadeforText-Regular.ttf

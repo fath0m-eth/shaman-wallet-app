@@ -259,7 +259,7 @@ class _TransactionDetailsModalState extends State<TransactionDetailsModal> {
   Widget _segmentedAddressList(String value) {
     final style = TextStyle(
       fontSize: 12,
-      fontFamily: "IBM Plex Mono",
+      fontFamily: "JetBrains Mono",
       color: Theme.of(context).colorScheme.onSurface,
     );
     final lines = value
