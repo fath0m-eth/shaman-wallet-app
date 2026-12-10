@@ -456,11 +456,12 @@ abstract class TransactionDetailsViewModelBase with Store {
 
     switch (wallet.type) {
       case WalletType.monero:
-        return "https://monero.com/tx/${txId}";
+        // Shaman: no explorer (was Cake's monero.com); looking up a tx on a website reveals interest in it.
+        return "";
       case WalletType.bitcoin:
         return isLightning(transactionInfo)
             ? "https://sparkscan.io/tx/${txId}"
-            : 'https://mempool.cakewallet.com/${wallet.isTestnet ? "testnet/" : ""}tx/${txId}';
+            : ""; // Shaman: no explorer (was Cake's mempool.cakewallet.com).
       case WalletType.litecoin:
         return bitcoin!.txIsMweb(transactionInfo)
             ? "https://www.mwebexplorer.com/blocks/block/${transactionInfo.height}"
@@ -503,6 +504,8 @@ abstract class TransactionDetailsViewModelBase with Store {
         return "";
     }
   }
+
+  bool get hasExplorer => _explorerUrl.isNotEmpty;
 
   String get explorerDescription => S.current.view_transaction_on + Uri.parse(_explorerUrl).host;
 

@@ -15,37 +15,7 @@ abstract class SupportViewModelBase with Store {
 
   SupportViewModelBase(this._appStore)
       : items = [
-          LinkListItem(
-              title: 'Email',
-              icon: 'assets/images/support_icon.png',
-              linkTitle: 'support@cakewallet.com',
-              link: 'mailto:support@cakewallet.com'),
-          LinkListItem(
-              title: 'Website',
-              icon: 'assets/images/global.png',
-              linkTitle: 'cakewallet.com',
-              link: 'https://cakewallet.com'),
-          LinkListItem(
-              title: 'GitHub',
-              icon: 'assets/images/github.png',
-              hasIconColor: true,
-              linkTitle: S.current.apk_update,
-              link: 'https://github.com/cake-tech/cake_wallet/releases'),
-          LinkListItem(
-              title: 'Discord',
-              icon: 'assets/images/discord.png',
-              linkTitle: 'discord.gg/2vqYJdXG2H',
-              link: 'https://discord.gg/2vqYJdXG2H'),
-          LinkListItem(
-              title: 'Telegram',
-              icon: 'assets/images/Telegram.png',
-              linkTitle: 't.me/cakewalletannouncements',
-              link: 'https://t.me/cakewalletannouncements'),
-          LinkListItem(
-              title: 'Telegram Support Bot',
-              icon: 'assets/images/Telegram.png',
-              linkTitle: '@cakewallet_bot',
-              link: 'https://t.me/cakewallet_bot'),
+          // Shaman: Cake Wallet's own contacts (email, website, GitHub, Discord, Telegram) removed.
           LinkListItem(
               title: 'ChangeNow',
               icon: 'assets/images/change_now.png',

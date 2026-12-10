@@ -7,7 +7,6 @@ import 'package:cake_wallet/new-ui/widgets/receive_page/receive_top_bar.dart';
 import 'package:cake_wallet/src/widgets/cake_image_widget.dart';
 import 'package:cake_wallet/src/widgets/new_list_row/new_list_section.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 // written by people who happened to read my slack message in 2025
 // whoever works on this codebase in the future, feel free to add your own mark here
@@ -107,47 +106,12 @@ class _AboutPageState extends State<AboutPage> {
                   ],
                 ),
                 SizedBox(height: 32),
-                NewListSections(sections: {
-                  "": [
-                    ListItemRegularRow(
-                        keyValue: "official website",
-                        label: "Official Website",
-                        onTap: () => launchUrl(Uri.https("cakewallet.com"), mode: LaunchMode.externalApplication),
-                        trailingIconPath: "assets/new-ui/link_arrow.svg",
-                        foregroundColor: Theme.of(context).colorScheme.primary,
-                        trailingIconSize: 10),
-                    ListItemRegularRow(
-                        keyValue: "docs",
-                        label: "Cake Docs",
-                        onTap: () => launchUrl(Uri.https("docs.cakewallet.com"), mode: LaunchMode.externalApplication),
-                        trailingIconPath: "assets/new-ui/link_arrow.svg",
-                        foregroundColor: Theme.of(context).colorScheme.primary,
-                        trailingIconSize: 10)
-                  ],
-                  "2": [
-                    ListItemRegularRow(
-                        keyValue: "gh",
-                        label: "GitHub",
-                        onTap: () => launchUrl(Uri.https("github.com", "cake-tech"), mode: LaunchMode.externalApplication),
-                        trailingIconPath: "assets/new-ui/link_arrow.svg",
-                        foregroundColor: Theme.of(context).colorScheme.primary,
-                        trailingIconSize: 10),
-                    ListItemRegularRow(
-                        keyValue: "twitter",
-                        label: "X (Twitter)",
-                        onTap: () => launchUrl(Uri.https("twitter.com", "cakewallet"), mode: LaunchMode.externalApplication),
-                        trailingIconPath: "assets/new-ui/link_arrow.svg",
-                        foregroundColor: Theme.of(context).colorScheme.primary,
-                        trailingIconSize: 10),
-                    ListItemRegularRow(
-                        keyValue: "tg",
-                        label: "Telegram",
-                        onTap: () => launchUrl(Uri.https("t.me", "cakewallet"), mode: LaunchMode.externalApplication),
-                        trailingIconPath: "assets/new-ui/link_arrow.svg",
-                        foregroundColor: Theme.of(context).colorScheme.primary,
-                        trailingIconSize: 10)
-                  ]
-                })
+                // Shaman: Cake Wallet's website, docs and social links removed; credit kept (MIT License).
+                Text(
+                  "Built on Cake Wallet, open source under the MIT License.",
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  textAlign: TextAlign.center,
+                ),
               ],
             )
           ])),

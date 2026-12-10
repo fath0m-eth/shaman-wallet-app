@@ -15,7 +15,6 @@ class Setup2FAPage extends StatelessWidget {
 
   final Setup2FAViewModel setup2FAViewModel;
 
-  Uri get cake2FAGuideUri => Uri.parse("https://docs.cakewallet.com/features/advanced/authentication/");
 
 
   @override
@@ -44,11 +43,8 @@ class Setup2FAPage extends StatelessWidget {
                     Navigator.of(context).pushReplacementNamed(Routes.setup_2faQRPage);
                     }
                 ),
-                ListItemRegularRow(
-                    keyValue: "2fa_guide",
-                    label: "Cake 2FA Guide",
-                    onTap: () => _launchUrl(cake2FAGuideUri)
-                )]
+                // Shaman: "Cake 2FA Guide" (Cake Wallet's docs) removed.
+                ]
             })
           )
         ]

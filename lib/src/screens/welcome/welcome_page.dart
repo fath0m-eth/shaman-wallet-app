@@ -5,7 +5,6 @@ import 'package:cake_wallet/routes.dart';
 import 'package:cake_wallet/src/widgets/primary_button.dart';
 import 'package:cake_wallet/src/screens/base_page.dart';
 import 'package:cake_wallet/generated/i18n.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:cake_wallet/src/widgets/gradient_background.dart';
 
 class WelcomePage extends BasePage {
@@ -23,20 +22,9 @@ class WelcomePage extends BasePage {
   @override
   bool get resizeToAvoidBottomInset => false;
 
+  // Shaman: the help button opened Cake Wallet's setup guide; removed until Shaman has one.
   @override
-  Widget trailing(BuildContext context) {
-    final Uri _url = Uri.parse('https://docs.cakewallet.com/get-started/setup/');
-    return IconButton(
-      icon: Icon(
-        Icons.info_outline,
-        size: 26,
-        semanticLabel: S.of(context).help,
-      ),
-      onPressed: () async {
-        await launchUrl(_url, mode: LaunchMode.externalApplication);
-      },
-    );
-  }
+  Widget? trailing(BuildContext context) => null;
 
   @override
   Widget body(BuildContext context) {

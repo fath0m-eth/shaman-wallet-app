@@ -125,11 +125,7 @@ class ZcashMigrationModal extends StatelessWidget {
               child: Column(
                 spacing: 12,
                 children: [
-                  NewPrimaryButton(
-                      onPressed: _launchDocs,
-                      text: S.of(context).learn_more,
-                      color: Theme.of(context).colorScheme.surfaceContainer,
-                      textColor: Theme.of(context).colorScheme.primary,),
+                  // Shaman: "Learn more" opened Cake Wallet's docs; removed.
                   if (hasContinue)
                     NewPrimaryButton(
                         onPressed: Navigator.of(context).pop,
@@ -144,10 +140,4 @@ class ZcashMigrationModal extends StatelessWidget {
       ),
     ),
   );
-
-  void _launchDocs() {
-    try {
-      launchUrl(Uri.parse("https://docs.cakewallet.com/cryptos/zcash/ironwood-migration"), mode: LaunchMode.externalApplication);
-    } catch (_) {}
-  }
 }
