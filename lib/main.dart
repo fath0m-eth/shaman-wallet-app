@@ -71,6 +71,7 @@ import "package:flutter_localizations/flutter_localizations.dart";
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:hive/hive.dart';
 import 'package:quick_actions/quick_actions.dart';
+import 'package:cake_wallet/shaman/ledger_store.dart';
 import 'package:logging/logging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trezor_connect/trezor_connect.dart';
@@ -369,6 +370,9 @@ Future<void> initialSetup({
     navigatorKey: navigatorKey,
     secureStorage: secureStorage,
   );
+  if (!getIt.isRegistered<ShamanLedgerStore>()) {
+    getIt.registerSingleton<ShamanLedgerStore>(await ShamanLedgerStore.open(secureStorage));
+  }
   final settingsStore = getIt<SettingsStore>();
   await checkCurrentNodes(sharedPreferences, settingsStore);
 

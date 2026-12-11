@@ -147,6 +147,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'src/screens/dashboard/pages/nft_import_page.dart';
+import 'src/screens/shaman_ledger/shaman_ledger_page.dart';
 
 late RouteSettings currentRouteSettings;
 
@@ -624,6 +625,9 @@ Route<dynamic> createRoute(RouteSettings settings) {
       return handleRouteWithPlatformAwareness(
         (context) => getIt.get<ContactListPage>(),
       );
+
+    case Routes.shamanLedger:
+      return handleRouteWithPlatformAwareness((context) => ShamanLedgerPage());
 
     case Routes.pickerAddressBook:
       final args = settings.arguments as List<dynamic>;
