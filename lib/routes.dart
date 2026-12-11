@@ -34,6 +34,7 @@ class Routes {
   static const nanoAccountCreation = '/nano_account_new';
   static const addressBook = '/address_book';
   static const shamanLedger = '/shaman_ledger';
+  static const shamanClassicDashboard = '/shaman_classic_dashboard';
   static const pickerAddressBook = '/picker_address_book';
   static const pickerWalletAddress = '/picker_wallet_address';
   static const addressBookAddContact = '/address_book_add_contact';

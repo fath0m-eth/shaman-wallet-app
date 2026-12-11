@@ -148,6 +148,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'src/screens/dashboard/pages/nft_import_page.dart';
 import 'src/screens/shaman_ledger/shaman_ledger_page.dart';
+import 'package:cake_wallet/shaman/ui/shell.dart';
+import 'package:cake_wallet/utils/device_info.dart';
 
 late RouteSettings currentRouteSettings;
 
@@ -425,9 +427,14 @@ Route<dynamic> createRoute(RouteSettings settings) {
 
 
     case Routes.dashboard:
+      // Shaman: on desktop the main screen is Shaman's own frame (side menu,
+      // Portfolio, Transactions...). Cake's dashboard stays reachable below.
       return CupertinoPageRoute<void>(
           settings: settings,
-          builder: (_) => getIt.get<NewDashboard>());
+          builder: (_) => DeviceInfo.instance.isDesktop ? const ShamanShell() : getIt.get<NewDashboard>());
+
+    case Routes.shamanClassicDashboard:
+      return CupertinoPageRoute<void>(settings: settings, builder: (_) => getIt.get<NewDashboard>());
 
     case Routes.send:
       final args = settings.arguments as Map<String, dynamic>?;

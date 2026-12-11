@@ -227,22 +227,22 @@ class _LedgerBodyState extends State<_LedgerBody> {
     final transfer = buildLedger(store.records).transfers.contains(r.key);
     final updated = await showDialog<WalletTxRecord>(
       context: context,
-      builder: (_) => _ClassifyDialog(record: r, transfer: transfer),
+      builder: (_) => ClassifyDialog(record: r, transfer: transfer),
     );
     if (updated != null) await store.put(updated);
   }
 }
 
-class _ClassifyDialog extends StatefulWidget {
-  const _ClassifyDialog({required this.record, required this.transfer});
+class ClassifyDialog extends StatefulWidget {
+  const ClassifyDialog({required this.record, required this.transfer});
   final WalletTxRecord record;
   final bool transfer;
 
   @override
-  State<_ClassifyDialog> createState() => _ClassifyDialogState();
+  State<ClassifyDialog> createState() => ClassifyDialogState();
 }
 
-class _ClassifyDialogState extends State<_ClassifyDialog> {
+class ClassifyDialogState extends State<ClassifyDialog> {
   late TxClass? cls = widget.record.classification;
   late final price = TextEditingController(text: widget.record.usdPrice ?? '');
   late final priceNote = TextEditingController(text: widget.record.priceNote ?? '');
