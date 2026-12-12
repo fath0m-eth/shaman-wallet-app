@@ -1,6 +1,7 @@
 import 'package:cake_wallet/shaman/ui/empty_page.dart';
 import 'package:cake_wallet/shaman/ui/portfolio_page.dart';
 import 'package:cake_wallet/shaman/ui/settings_page.dart';
+import 'package:cake_wallet/shaman/ui/setup_page.dart';
 import 'package:cake_wallet/shaman/ui/tokens.dart';
 import 'package:cake_wallet/shaman/ui/transactions_page.dart';
 import 'package:cake_wallet/shaman/ui/wallets_page.dart';
@@ -40,6 +41,15 @@ class ShamanShellState extends State<ShamanShell> {
   }
 
   void setBusiness(bool value) => setState(() => business = value);
+
+  @override
+  void initState() {
+    super.initState();
+    // Opens in the workspace chosen at setup: Business if that was the only choice.
+    ShamanUseType.get().then((u) {
+      if (mounted && u == 'business') setState(() => business = true);
+    });
+  }
 
   static const _items = [
     (ShamanSection.portfolio, 'Portfolio', Icons.home_outlined),
