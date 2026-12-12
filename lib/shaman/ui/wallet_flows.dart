@@ -14,6 +14,26 @@ import 'package:cake_wallet/view_model/wallet_restore_view_model.dart';
 import 'package:cw_core/wallet_type.dart';
 import 'package:flutter/material.dart';
 
+/// True while a create or add flow is on screen. Cake's authentication
+/// reaction then doesn't jump to the dashboard when the wallet is made, so
+/// the flow can show the recovery phrase and its check (see
+/// on_authentication_state_change.dart).
+bool shamanWalletFlowOpen = false;
+
+mixin _HoldsFlowOpen<T extends StatefulWidget> on State<T> {
+  @override
+  void initState() {
+    super.initState();
+    shamanWalletFlowOpen = true;
+  }
+
+  @override
+  void dispose() {
+    shamanWalletFlowOpen = false;
+    super.dispose();
+  }
+}
+
 /// Panel frame for the wallet flows: title, "Step n of 3", close.
 class _FlowPanel extends StatelessWidget {
   const _FlowPanel({required this.title, required this.step, required this.onClose, required this.child});
@@ -96,7 +116,7 @@ class CreateWalletPanel extends StatefulWidget {
   State<CreateWalletPanel> createState() => _CreateWalletPanelState();
 }
 
-class _CreateWalletPanelState extends State<CreateWalletPanel> {
+class _CreateWalletPanelState extends State<CreateWalletPanel> with _HoldsFlowOpen {
   final name = TextEditingController();
   int step = 1;
   bool busy = false;
@@ -317,7 +337,7 @@ class AddWalletPanel extends StatefulWidget {
   State<AddWalletPanel> createState() => _AddWalletPanelState();
 }
 
-class _AddWalletPanelState extends State<AddWalletPanel> {
+class _AddWalletPanelState extends State<AddWalletPanel> with _HoldsFlowOpen {
   int step = 1;
   _AddKind kind = _AddKind.phrase;
   final name = TextEditingController();

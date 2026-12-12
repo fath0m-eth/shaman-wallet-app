@@ -6,6 +6,7 @@ import 'package:cake_wallet/entities/load_current_wallet.dart';
 import 'package:cake_wallet/generated/i18n.dart';
 import 'package:cake_wallet/monero/monero.dart';
 import 'package:cake_wallet/routes.dart';
+import 'package:cake_wallet/shaman/ui/wallet_flows.dart' show shamanWalletFlowOpen;
 import 'package:cake_wallet/src/screens/connect_device/connect_device_page.dart';
 import 'package:cake_wallet/src/screens/wallet_connect/services/bottom_sheet_service.dart';
 import 'package:cake_wallet/src/widgets/alert_with_one_action.dart';
@@ -50,6 +51,10 @@ void startAuthenticationStateChange(
       }
       return;
     }
+
+    // Shaman: the wallet create/add flows keep their own screen (they still have
+    // the recovery phrase and its check to show) and go to the dashboard themselves.
+    if (state == AuthenticationState.allowedCreate && shamanWalletFlowOpen) return;
 
     if ([AuthenticationState.allowed, AuthenticationState.allowedCreate].contains(state)) {
       if (state == AuthenticationState.allowed && (await requireHardwareWalletConnection())) {
