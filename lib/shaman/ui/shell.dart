@@ -1,4 +1,5 @@
 import 'package:cake_wallet/shaman/ui/empty_page.dart';
+import 'package:cake_wallet/shaman/prices/apply_prices.dart';
 import 'package:cake_wallet/shaman/ui/portfolio_page.dart';
 import 'package:cake_wallet/shaman/ui/settings_page.dart';
 import 'package:cake_wallet/shaman/ui/setup_page.dart';
@@ -49,6 +50,8 @@ class ShamanShellState extends State<ShamanShell> {
     ShamanUseType.get().then((u) {
       if (mounted && u == 'business') setState(() => business = true);
     });
+    // Kraken price history: download the latest candles and price what it can (D-039).
+    refreshPricesIfDue();
   }
 
   static const _items = [

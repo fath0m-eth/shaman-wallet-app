@@ -402,7 +402,8 @@ class _ImportHistoryPageState extends State<ImportHistoryPage> {
         tile('${p.duplicates}', 'Already in your ledger', 'Skipped as duplicates', color: SC.muted),
         tile('${p.selfTransfers}', 'Moves between your wallets', 'Matched as self-transfers, not taxable', color: SC.green),
         tile('$review', 'Needs Review', 'You say what each one was next', color: SC.amber),
-        tile('0', 'Priced', 'Price history download isn\'t built yet; you enter prices', color: SC.muted),
+        tile('${p.priced}', 'Priced', 'From the Kraken price history on this computer', color: SC.cyan),
+        tile('${p.newRecords.length - p.priced}', 'Missing a price', 'No Kraken trade that minute, or no price history yet', color: SC.amber),
       ]),
       if (p.problems.isNotEmpty) ...[
         const SizedBox(height: 14),

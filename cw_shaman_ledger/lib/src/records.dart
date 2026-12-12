@@ -48,6 +48,7 @@ class WalletTxRecord {
     this.classification,
     this.usdPrice,
     this.priceNote,
+    this.priceSource,
     this.buyCost,
     this.memo = '',
   });
@@ -77,6 +78,11 @@ class WalletTxRecord {
   String? usdPrice;
   String? priceNote;
 
+  /// Where [usdPrice] came from; null means entered by the user.
+  PriceSourceType? priceSource;
+
+  PriceSourceType get priceSourceType => priceSource ?? PriceSourceType.UserEntered;
+
   /// Total dollars paid, for [TxClass.buy].
   String? buyCost;
 
@@ -101,6 +107,7 @@ class WalletTxRecord {
         'classification': classification?.name,
         'usd_price': usdPrice,
         'price_note': priceNote,
+        'price_source': priceSource?.name,
         'buy_cost': buyCost,
         'memo': memo,
       };
@@ -119,6 +126,7 @@ class WalletTxRecord {
         classification: j['classification'] == null ? null : TxClass.values.byName(j['classification'] as String),
         usdPrice: j['usd_price'] as String?,
         priceNote: j['price_note'] as String?,
+        priceSource: j['price_source'] == null ? null : PriceSourceType.values.byName(j['price_source'] as String),
         buyCost: j['buy_cost'] as String?,
         memo: j['memo'] as String? ?? '',
       );
@@ -198,7 +206,7 @@ LedgerBuild buildLedger(Iterable<WalletTxRecord> all) {
   for (final r in records) {
     if (transfers.contains(r.key)) continue;
     final id = r.eventId * _idsPerRecord;
-    final value = r.usdPrice == null ? null : LedgerValue(decMul(r.qty, r.usdPrice!), PriceSourceType.UserEntered, note: r.priceNote ?? '');
+    final value = r.usdPrice == null ? null : LedgerValue(decMul(r.qty, r.usdPrice!), r.priceSourceType, note: r.priceNote ?? '');
     final hasFee = decCompare(r.fee, '0') > 0;
     final feeValue = r.usdPrice == null ? null : decMul(r.fee, r.usdPrice!);
 
@@ -222,7 +230,7 @@ LedgerBuild buildLedger(Iterable<WalletTxRecord> all) {
         if (hasFee) {
           events.add(LedgerEvent.spend(id + 1, r.at,
               wallet: r.walletKey, asset: r.asset, qty: r.fee,
-              value: feeValue == null ? null : LedgerValue(feeValue, PriceSourceType.UserEntered, note: r.priceNote ?? ''),
+              value: feeValue == null ? null : LedgerValue(feeValue, r.priceSourceType, note: r.priceNote ?? ''),
               note: 'Network fee'));
         }
       default:

@@ -8,6 +8,8 @@ import 'package:cake_wallet/evm/evm.dart';
 import 'package:cake_wallet/monero/monero.dart';
 import 'package:cake_wallet/reactions/wallet_connect.dart';
 import 'package:cake_wallet/shaman/ledger_store.dart';
+import 'package:cake_wallet/shaman/prices/apply_prices.dart';
+import 'package:cake_wallet/shaman/prices/kraken_prices.dart';
 import 'package:cake_wallet/shaman/ui/send_receive.dart';
 import 'package:cake_wallet/shaman/ui/shell.dart';
 import 'package:cake_wallet/shaman/ui/tokens.dart';
@@ -18,6 +20,7 @@ import 'package:cake_wallet/utils/package_info.dart';
 import 'package:cake_wallet/utils/tor.dart';
 import 'package:cw_core/node.dart';
 import 'package:cw_core/wallet_type.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -110,11 +113,11 @@ class _ShamanSettingsPageState extends State<ShamanSettingsPage> {
                 })),
             _row('Shaman Wallet', version.isEmpty ? 'Version' : 'Version $version. Updates aren\'t checked automatically.'),
           ]),
-        _Tab.tax => _section('Tax', 'How your Form 8949 and income figures are worked out. Personal workspace only.', [
+        _Tab.tax => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_section('Tax', 'How your Form 8949 and income figures are worked out. Personal workspace only.', [
             _row('Lot method', 'Which coins count as sold first.', trailing: const SPill('FIFO')),
             _row('Airdrops & staking', 'Reported as other income.', trailing: const SPill('Schedule 1, line 8v')),
-            _row('Missing prices', 'For now you enter the price yourself. The Kraken price history download isn\'t built yet.'),
-          ]),
+            _row('Missing prices', 'A transaction in a minute with no Kraken trade goes to Needs review, where you pick the nearest Kraken price, the daily average or your own.'),
+          ]), const SizedBox(height: 20), _priceHistory()]),
         _Tab.privacy => _privacy(),
         _Tab.security => _security(),
         _Tab.data => _section('Data', 'What Shaman keeps on this device.', [
@@ -124,6 +127,103 @@ class _ShamanSettingsPageState extends State<ShamanSettingsPage> {
             _row('Erase everything', 'Removes all wallets and the ledger from this device.', trailing: _later()),
           ]),
       };
+
+  // Price history -----------------------------------------------------------
+
+  bool priceBusy = false;
+  String? priceMessage;
+  bool priceError = false;
+
+  String _day(DateTime d) {
+    const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final l = d.toLocal();
+    return '${m[l.month - 1]} ${l.day}, ${l.year}';
+  }
+
+  Widget _priceHistory() => FutureBuilder(
+        future: KrakenPrices.instance.load(),
+        builder: (context, _) => ValueListenableBuilder(
+          valueListenable: KrakenPrices.instance.changes,
+          builder: (context, __, ___) {
+            final k = KrakenPrices.instance;
+            final minute = k.minuteRange('XMR');
+            final daily = k.dailyRange('XMR');
+            final last = k.lastDownload;
+            final off = settings.fiatApiMode == FiatApiMode.disabled;
+            return _section('Price history', 'Kraken\'s prices, kept on this device. They value income, sales, payments and fees.', [
+              _row(
+                'Monero 1-minute prices',
+                minute == null
+                    ? 'None yet. Recent minutes download on their own; for older history, import Kraken\'s price file below.'
+                    : '${_day(minute.$1)} to ${_day(minute.$2)} · ${minute.$3} minutes with a trade.',
+              ),
+              _row('Monero daily averages', daily == null ? 'None yet.' : '${_day(daily.$1)} to ${_day(daily.$2)}.'),
+              _row(
+                'Latest prices',
+                off
+                    ? 'Price data is off in Privacy & network, so nothing is downloaded.'
+                    : 'The last 12 hours of 1-minute prices and about 2 years of daily averages, for XMR, BTC, ETH, SOL, ZEC, LTC and USDC. '
+                        'Every copy of Shaman downloads the same list, so it says nothing about what you hold. '
+                        '${last == null ? 'Not downloaded yet.' : 'Last downloaded ${_day(last)}.'}'
+                        '${lastPriceError == null ? '' : ' Last try failed: $lastPriceError'}',
+                trailing: SButton(priceBusy ? 'Working…' : 'Download now', small: true, onPressed: off || priceBusy ? null : _downloadPrices),
+              ),
+              _row(
+                'Full history from Kraken',
+                'Kraken publishes its full price history as files (search "Kraken downloadable historical OHLCVT data"). '
+                    'Download the ZIP, or just XMRUSD_1.csv, in Tor Browser, then import it here. Read on this device; nothing is sent.'
+                    '${k.lastImportName == null ? '' : ' Last imported: ${k.lastImportName}.'}',
+                trailing: SButton('Import price file', small: true, onPressed: priceBusy ? null : _importPrices),
+              ),
+              if (priceMessage != null)
+                Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(priceMessage!, style: sBody(12.5, color: priceError ? SC.red : SC.green))),
+            ]);
+          },
+        ),
+      );
+
+  Future<void> _downloadPrices() async {
+    setState(() {
+      priceBusy = true;
+      priceMessage = null;
+    });
+    try {
+      final n = await KrakenPrices.instance.downloadLatest(torOnly: settings.fiatApiMode == FiatApiMode.torOnly);
+      lastPriceError = null;
+      final priced = await applyKrakenPrices(store);
+      priceMessage = 'Downloaded $n new prices. $priced ${priced == 1 ? 'transaction' : 'transactions'} priced.';
+      priceError = false;
+    } catch (e) {
+      priceMessage = '$e';
+      priceError = true;
+    }
+    if (mounted) setState(() => priceBusy = false);
+  }
+
+  Future<void> _importPrices() async {
+    final res = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['zip', 'csv'],
+      dialogTitle: 'Choose Kraken\'s price file (ZIP or XMRUSD_1.csv)',
+    );
+    final path = res?.files.single.path;
+    if (path == null) return;
+    setState(() {
+      priceBusy = true;
+      priceMessage = 'Reading the file. A full ZIP can take a few minutes…';
+      priceError = false;
+    });
+    try {
+      final summary = await KrakenPrices.instance.importFile(path);
+      final priced = await applyKrakenPrices(store);
+      priceMessage = '$summary\n$priced ${priced == 1 ? 'transaction' : 'transactions'} priced.';
+      priceError = false;
+    } catch (e) {
+      priceMessage = e is FormatException ? e.message : '$e';
+      priceError = true;
+    }
+    if (mounted) setState(() => priceBusy = false);
+  }
 
   // Privacy & network -------------------------------------------------------
 
@@ -155,8 +255,8 @@ class _ShamanSettingsPageState extends State<ShamanSettingsPage> {
       _row('Other chains', 'Bitcoin, Ethereum, Solana and other node choices appear here when those chains are added.'),
       _row('Price data', switch (settings.fiatApiMode) {
             FiatApiMode.disabled => 'Off. No prices are fetched; dollar values show as unknown until you enter them.',
-            FiatApiMode.torOnly => 'Fetched only when Tor is on. Prices come from Cake Wallet\'s price service for now; Kraken price history isn\'t built yet.',
-            _ => 'Current prices come from Cake Wallet\'s price service for now. It sees which coins you look up. Kraken price history isn\'t built yet.',
+            FiatApiMode.torOnly => 'Downloaded only when Tor is on. Kraken price history for tax values; current prices from Cake Wallet\'s price service for now.',
+            _ => 'Kraken price history for tax values, through Tor when it\'s on. Current prices come from Cake Wallet\'s price service for now, which sees which coins you look up.',
           },
           trailing: _dropdown(settings.fiatApiMode.raw.toString(), [for (final m in FiatApiMode.all) m.raw.toString()], (v) {
             settings.fiatApiMode = FiatApiMode.deserialize(raw: int.parse(v));

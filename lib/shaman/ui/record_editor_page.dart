@@ -1,4 +1,6 @@
 import 'package:cake_wallet/shaman/ledger_snapshot.dart';
+import 'package:cake_wallet/shaman/prices/apply_prices.dart';
+import 'package:cake_wallet/shaman/prices/kraken_prices.dart';
 import 'package:cake_wallet/shaman/ui/send_receive.dart';
 import 'package:cake_wallet/shaman/ui/tokens.dart';
 import 'package:cw_shaman_ledger/cw_shaman_ledger.dart';
@@ -8,16 +10,27 @@ import 'package:flutter/material.dart';
 /// Says what a transaction was, its USD price and where the price came from,
 /// and shows how it will be recorded before saving.
 ///
-/// Not built yet from the design: Kraken prices around the transaction and
-/// valuing a swap by what was received (no Kraken price history, no swaps).
+/// Not built yet from the design: valuing a swap by what was received (no swaps yet).
+enum _Method { minute, nearest, daily, manual }
+
+PriceSourceType _sourceType(_Method m) => switch (m) {
+      _Method.minute => PriceSourceType.KrakenMinute,
+      _Method.nearest => PriceSourceType.KrakenNearest,
+      _Method.daily => PriceSourceType.DailyAverage,
+      _Method.manual => PriceSourceType.UserEntered,
+    };
+
 class RecordEditorPage extends StatefulWidget {
-  const RecordEditorPage({super.key, required this.record, required this.transfer, required this.snap, required this.onDone});
+  const RecordEditorPage({super.key, required this.record, required this.transfer, required this.snap, required this.onDone, this.onOtherPriced});
   final WalletTxRecord record;
   final bool transfer;
   final LedgerSnapshot snap;
 
   /// Called with the updated record, or null on cancel.
   final void Function(WalletTxRecord? updated) onDone;
+
+  /// Saves another record priced with the same method.
+  final void Function(WalletTxRecord other)? onOtherPriced;
 
   @override
   State<RecordEditorPage> createState() => _RecordEditorPageState();
@@ -31,6 +44,64 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
   late final note = TextEditingController(text: _splitNote(widget.record.priceNote).$2);
   late String source = _splitNote(widget.record.priceNote).$1;
   String? error;
+
+  final k = KrakenPrices.instance;
+  late _Method method = _initialMethod();
+  bool applyToOthers = true;
+
+  double? get _minute => k.minutePrice(r.asset.symbol, r.at);
+  (({DateTime at, double price})?, ({DateTime at, double price})?) get _near => k.nearest(r.asset.symbol, r.at);
+  ({DateTime at, double price})? get _nearestOne {
+    final (b, a) = _near;
+    if (b == null) return a;
+    if (a == null) return b;
+    return r.at.difference(b.at).abs() <= a.at.difference(r.at).abs() ? b : a;
+  }
+
+  double? get _daily => k.dailyAverage(r.asset.symbol, r.at);
+
+  double? priceFor(_Method m) => switch (m) {
+        _Method.minute => _minute,
+        _Method.nearest => _nearestOne?.price,
+        _Method.daily => _daily,
+        _Method.manual => priceValue,
+      };
+
+  /// The price the chosen method gives.
+  double? get chosenPrice => cls == TxClass.buy ? priceValue : priceFor(method);
+
+  _Method _initialMethod() {
+    final s = widget.record.priceSource;
+    if (s == PriceSourceType.KrakenMinute && _minute != null) return _Method.minute;
+    if (s == PriceSourceType.KrakenNearest && _nearestOne != null) return _Method.nearest;
+    if (s == PriceSourceType.DailyAverage && _daily != null) return _Method.daily;
+    if (widget.record.usdPrice != null) return _Method.manual;
+    if (_minute != null) return _Method.minute;
+    if (_nearestOne != null) return _Method.nearest;
+    return _Method.manual;
+  }
+
+  /// Other transactions this year still missing a price that [method] can price.
+  List<WalletTxRecord> get _others => method == _Method.nearest || method == _Method.daily
+      ? widget.snap.records
+          .where((o) => o.key != r.key && !o.pending && o.usdPrice == null && o.at.year == r.at.year)
+          .where((o) => _priceOther(o) != null)
+          .toList()
+      : const [];
+
+  double? _priceOther(WalletTxRecord o) {
+    if (method == _Method.daily) return k.dailyAverage(o.asset.symbol, o.at);
+    final (b, a) = k.nearest(o.asset.symbol, o.at);
+    if (b == null) return a?.price;
+    if (a == null) return b.price;
+    return o.at.difference(b.at).abs() <= a.at.difference(o.at).abs() ? b.price : a.price;
+  }
+
+  String _time(DateTime at) {
+    final l = at.toLocal();
+    final h = l.hour % 12 == 0 ? 12 : l.hour % 12;
+    return '$h:${l.minute.toString().padLeft(2, '0')} ${l.hour < 12 ? 'am' : 'pm'}';
+  }
 
   static const _sources = ['Swap or exchange receipt', 'Another exchange\'s price', 'Statement', 'Other'];
   static const _labels = {
@@ -97,6 +168,7 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
           final left = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (!widget.transfer) ...[_whatWasIt(), const SizedBox(height: 24)],
             _valueIt(),
+            if (cls != TxClass.buy) ...[const SizedBox(height: 24), _pricesAround()],
           ]);
           final right = _recorded();
           return c.maxWidth >= 900
@@ -192,18 +264,45 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
             sHelp('From the exchange\'s receipt or statement. This is the coins\' cost basis.'),
             const SizedBox(height: 16),
           ] else ...[
+            if (_minute != null)
+              _choice(
+                on: method == _Method.minute,
+                title: 'Kraken price that minute',
+                body: 'Close of Kraken\'s ${r.asset.symbol}/USD 1-minute candle at ${_time(r.at)}.',
+                trailing: usd('$_minute'),
+                onTap: () => setState(() => method = _Method.minute),
+              ),
             _choice(
-              on: false,
-              enabled: false,
+              on: method == _Method.nearest,
+              enabled: _nearestOne != null,
               title: 'Nearest Kraken ${r.asset.symbol} price',
-              body: 'From Kraken\'s 1-minute price history. Not built yet: the price history download comes later.',
+              body: _nearestOne == null
+                  ? 'No Kraken trade within 2 hours in the price history on this computer.'
+                  : 'From the closest minutes with a trade: ${[_near.$1, _near.$2].whereType<({DateTime at, double price})>().map((e) => _time(e.at)).join(' and ')}.',
+              trailing: _nearestOne == null ? null : usd('${_nearestOne!.price}'),
+              onTap: () => setState(() => method = _Method.nearest),
             ),
-            _choice(on: true, title: 'Enter it myself', body: 'Type a price and say where it comes from. Saved with your note for the audit trail.',
-                trailing: priceValue == null ? null : usd('$priceValue')),
+            _choice(
+              on: method == _Method.daily,
+              enabled: _daily != null,
+              title: 'Daily average',
+              body: _daily == null ? 'No Kraken prices for that day on this computer yet.' : 'Kraken\'s average ${r.asset.symbol}/USD price for that day (UTC).',
+              trailing: _daily == null ? null : usd('$_daily'),
+              onTap: () => setState(() => method = _Method.daily),
+            ),
+            _choice(
+              on: method == _Method.manual,
+              title: 'Enter it myself',
+              body: 'Type a price and say where it comes from. Saved with your note for the audit trail.',
+              trailing: priceValue == null ? null : usd('$priceValue'),
+              onTap: () => setState(() => method = _Method.manual),
+            ),
             const SizedBox(height: 6),
           ],
+          if (cls == TxClass.buy || method == _Method.manual) ...[
           sLabel(cls == TxClass.buy ? 'USD price per ${r.asset.symbol} (optional)' : 'USD price per ${r.asset.symbol} at ${_when(r.at)}'),
           TextField(controller: price, style: sMono(14, weight: FontWeight.w400), decoration: sInput('e.g. 154.20')),
+          if (_offWarning != null) sHelp(_offWarning!, color: SC.amber),
           const SizedBox(height: 14),
           Wrap(spacing: 16, runSpacing: 14, children: [
             SizedBox(
@@ -228,14 +327,75 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
               ]),
             ),
           ]),
+          ],
           const SizedBox(height: 16),
           sLabel('Memo (optional)'),
           TextField(controller: memo, style: sBody(14), decoration: sInput('Private note. Saved on this device, never on-chain.')),
         ]),
       );
 
-  Widget _recorded() {
+  /// Warning when a typed price is more than 5% from the nearby Kraken price (D-045).
+  String? get _offWarning {
     final p = priceValue;
+    final ref = _minute ?? _nearestOne?.price ?? _daily;
+    if (p == null || ref == null || ref == 0 || cls == TxClass.buy) return null;
+    final off = (p - ref) / ref * 100;
+    if (off.abs() <= 5) return null;
+    return '${off.abs().toStringAsFixed(1)}% ${off > 0 ? 'above' : 'below'} the nearby Kraken price (${usd('$ref')}). Check it, and say where it comes from.';
+  }
+
+  Widget _pricesAround() {
+    final list = k.around(r.asset.symbol, r.at);
+    final txMinute = DateTime.fromMillisecondsSinceEpoch(r.at.toUtc().millisecondsSinceEpoch ~/ 60000 * 60000, isUtc: true);
+    final (b, a) = _near;
+    final rows = <(DateTime, double?, String)>[
+      for (final (t, v) in list) if (t.isBefore(txMinute)) (t, v, t == b?.at ? 'nearest trade' : ''),
+      (txMinute, _minute, 'your transaction'),
+      for (final (t, v) in list) if (t.isAfter(txMinute)) (t, v, t == a?.at ? 'nearest trade' : ''),
+    ];
+    final daily = _daily;
+    return SCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 6, children: [
+          Text('Prices around ${_time(r.at)}', style: sMono(18)),
+          Text('Kraken ${r.asset.symbol}/USD, 1-minute candles', style: sBody(12.5, color: SC.muted)),
+        ]),
+        const SizedBox(height: 12),
+        if (list.isEmpty && _minute == null)
+          Text('No Kraken prices for this time on this computer. Recent prices download on their own; for older history, '
+              'import Kraken\'s price file in Settings → Tax.', style: sBody(13, color: SC.textSoft))
+        else
+          for (final (t, v, label) in rows)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              decoration: BoxDecoration(
+                color: label == 'your transaction' ? SC.amberCard : null,
+                border: const Border(top: BorderSide(color: SC.border)),
+              ),
+              child: Row(children: [
+                SizedBox(width: 90, child: Text(_time(t), style: sMono(13, weight: FontWeight.w400))),
+                Expanded(child: Text(label, textAlign: TextAlign.center, style: sBody(12.5, color: SC.textSoft))),
+                Text(v == null ? 'no trade' : usd('$v'), style: sMono(13, weight: FontWeight.w400, color: v == null ? SC.amber : SC.text)),
+              ]),
+            ),
+        if (daily != null) ...[
+          const SizedBox(height: 10),
+          Text('Daily average (UTC day): ${usd('$daily')}', style: sBody(12.5, color: SC.textSoft)),
+        ],
+      ]),
+    );
+  }
+
+  String get _sourceText => switch (method) {
+        _ when cls == TxClass.buy => source,
+        _Method.minute => 'Kraken ${r.asset.symbol}/USD 1-minute close, ${utcMinute(r.at)}',
+        _Method.nearest => 'Kraken ${r.asset.symbol}/USD nearest trade, ${_nearestOne == null ? '' : utcMinute(_nearestOne!.at)}',
+        _Method.daily => 'Kraken ${r.asset.symbol}/USD daily average, ${utcMinute(r.at).substring(0, 10)}',
+        _Method.manual => source,
+      };
+
+  Widget _recorded() {
+    final p = chosenPrice;
     final value = p == null ? null : qty * p;
     final est = fifoEstimate(widget.snap, r.walletKey, r.asset.symbol, qty);
     final paid = double.tryParse(cost.text.trim().replaceAll(',', '').replaceAll(r'$', ''));
@@ -286,12 +446,27 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
         const SizedBox(height: 10),
         ...rows,
         const Divider(height: 24, color: SC.border),
+        if (_others.isNotEmpty) ...[
+          InkWell(
+            onTap: () => setState(() => applyToOthers = !applyToOthers),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(applyToOthers ? Icons.check_box : Icons.check_box_outline_blank, size: 20, color: applyToOthers ? SC.green : SC.muted),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text('Use this method for the ${_others.length} other ${_others.length == 1 ? 'transaction' : 'transactions'} missing a price in ${r.at.year}',
+                    style: sBody(13.5)),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 12),
+        ],
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: SC.tile, borderRadius: BorderRadius.circular(10)),
           child: Text(
-              'Saved with the transaction and shown in the audit CSV: price source = $source'
-              '${note.text.trim().isEmpty ? '' : ' (${note.text.trim()})'}. The exact gain is worked out from all your lots when you save.',
+              'Saved with the transaction and shown in the audit CSV: price source = $_sourceText'
+              '${(method == _Method.manual || cls == TxClass.buy) && note.text.trim().isNotEmpty ? ' (${note.text.trim()})' : ''}. '
+              'The exact gain is worked out from all your lots when you save.',
               style: sBody(12.5, color: SC.textSoft)),
         ),
         if (error != null) sHelp(error!, color: SC.red),
@@ -316,12 +491,36 @@ class _RecordEditorPageState extends State<RecordEditorPage> {
     }
 
     try {
-      final p = num(price, 'Price');
+      final manual = cls == TxClass.buy || method == _Method.manual;
       final n = note.text.trim();
+      if (manual) {
+        final p = num(price, 'Price');
+        r
+          ..usdPrice = p
+          ..priceSource = null
+          ..priceNote = p == null && n.isEmpty ? null : (n.isEmpty ? source : '$source: $n');
+      } else {
+        final p = chosenPrice;
+        if (p == null) throw const FormatException('Choose a way to value it.');
+        r
+          ..usdPrice = decNormalize(p.toStringAsFixed(8))
+          ..priceSource = _sourceType(method)
+          ..priceNote = _sourceText;
+        if (applyToOthers) {
+          for (final o in _others) {
+            final op = _priceOther(o)!;
+            o
+              ..usdPrice = decNormalize(op.toStringAsFixed(8))
+              ..priceSource = _sourceType(method)
+              ..priceNote = method == _Method.daily
+                  ? 'Kraken ${o.asset.symbol}/USD daily average, ${utcMinute(o.at).substring(0, 10)}'
+                  : 'Kraken ${o.asset.symbol}/USD nearest trade to ${utcMinute(o.at)}';
+            widget.onOtherPriced?.call(o);
+          }
+        }
+      }
       r
         ..classification = widget.transfer ? r.classification : cls
-        ..usdPrice = p
-        ..priceNote = p == null && n.isEmpty ? null : (n.isEmpty ? source : '$source: $n')
         ..buyCost = cls == TxClass.buy ? num(cost, 'Total paid') : r.buyCost
         ..memo = memo.text.trim();
       widget.onDone(r);

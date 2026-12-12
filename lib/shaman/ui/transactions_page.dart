@@ -83,6 +83,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
         record: e,
         transfer: snap.build.transfers.contains(e.key),
         snap: snap,
+        onOtherPriced: (o) => store.put(o),
         onDone: (updated) async {
           setState(() => editing = null);
           if (updated != null) await store.put(updated);

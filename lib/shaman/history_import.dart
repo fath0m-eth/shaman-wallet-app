@@ -1,4 +1,6 @@
 import 'package:cake_wallet/shaman/ledger_store.dart';
+import 'package:cake_wallet/shaman/prices/apply_prices.dart';
+import 'package:cake_wallet/shaman/prices/kraken_prices.dart';
 import 'package:cw_shaman_ledger/cw_shaman_ledger.dart';
 
 /// Reads transaction history from CSV files the user downloaded (design:
@@ -86,12 +88,15 @@ class ParsedTx {
 }
 
 class ImportPlan {
-  ImportPlan(this.rowsRead, this.parsed, this.newRecords, this.duplicates, this.selfTransfers, this.problems);
+  ImportPlan(this.rowsRead, this.parsed, this.newRecords, this.duplicates, this.selfTransfers, this.priced, this.problems);
   final int rowsRead;
   final int parsed;
   final List<WalletTxRecord> newRecords;
   final int duplicates;
   final int selfTransfers;
+
+  /// New records with a Kraken price for their minute.
+  final int priced;
   final List<String> problems;
 }
 
@@ -176,7 +181,9 @@ Future<ImportPlan> planImport({
   }
   final transfers = buildLedger([...existing, ...fresh]).transfers;
   final self = fresh.where((r) => transfers.contains(r.key)).length;
-  return ImportPlan(rows.length - 1, joined.length, fresh, duplicates, self, problems);
+  await KrakenPrices.instance.load();
+  final priced = fresh.where((r) => KrakenPrices.instance.minutePrice(r.asset.symbol, r.at) != null).length;
+  return ImportPlan(rows.length - 1, joined.length, fresh, duplicates, self, priced, problems);
 }
 
 /// Saves the planned records, taking real event ids from the store.
@@ -195,5 +202,6 @@ Future<int> commitImport(ImportPlan plan, ShamanLedgerStore store) async {
       memo: r.memo,
     ));
   }
+  await applyKrakenPrices(store);
   return plan.newRecords.length;
 }

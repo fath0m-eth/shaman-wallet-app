@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cake_wallet/shaman/ledger_store.dart';
+import 'package:cake_wallet/shaman/prices/apply_prices.dart';
 import 'package:crypto/crypto.dart';
 import 'package:cw_core/balance.dart';
 import 'package:cw_core/transaction_direction.dart';
@@ -85,6 +86,8 @@ Future<void> recordWalletTransactions(AnyWallet wallet, ShamanLedgerStore store)
     for (final r in store.records.where((r) => r.walletKey == walletKey && r.pending && !seen.contains(r.key))) {
       await store.delete(r.key);
     }
+    // Confirmed transactions get the Kraken price for their minute, when the price history has it.
+    await applyKrakenPrices(store);
   } catch (e) {
     printV('Shaman ledger: could not record ${wallet.name}: $e');
   }
