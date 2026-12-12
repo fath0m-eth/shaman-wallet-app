@@ -2,6 +2,9 @@ import "dart:async";
 
 import 'package:another_flushbar/flushbar.dart';
 import 'package:cake_wallet/new-ui/widgets/modern_button.dart';
+import 'package:cake_wallet/shaman/ui/tokens.dart';
+import 'package:cake_wallet/shaman/ui/unlock_view.dart';
+import 'package:cake_wallet/utils/device_info.dart';
 import "package:cake_wallet/src/widgets/alert_with_two_actions.dart";
 import 'package:cake_wallet/utils/show_bar.dart';
 import "package:cake_wallet/utils/show_pop_up.dart";
@@ -49,9 +52,41 @@ class AuthPagePinCodeStateImpl extends AuthPageState<AuthPage> {
   Flushbar<void>? _authBar;
   Flushbar<void>? _progressBar;
 
+  // Shaman: on desktop the unlock screen from the design replaces the PIN pad,
+  // and its own text replaces Cake's toast bars.
+  bool get _shaman => DeviceInfo.instance.isDesktop;
+  bool _busy = false;
+  String? _error;
+  String? _message;
+
+  void _shamanState(ExecutionState state) {
+    if (!mounted) return;
+    setState(() {
+      if (state is IsExecutingState) {
+        _busy = true;
+        _error = null;
+      } else if (state is AuthenticationBanned) {
+        _busy = false;
+        _error = state.error;
+      } else if (state is FailureState) {
+        _busy = false;
+        _error = state.error == S.current.auth_store_incorrect_password ? 'Wrong PIN. Try again.' : state.error;
+      }
+    });
+  }
+
   @override
   void initState() {
     _reaction ??= reaction((_) => widget.authViewModel.state, (ExecutionState state) {
+      if (_shaman) {
+        _shamanState(state);
+        if (state is ExecutedSuccessfullyState) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => widget.onAuthenticationFinished(true, this));
+        } else if (state is FailureState || state is AuthenticationBanned) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => widget.onAuthenticationFinished(false, this));
+        }
+        return;
+      }
       if (state is ExecutedSuccessfullyState) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           widget.onAuthenticationFinished(true, this);
@@ -132,12 +167,20 @@ class AuthPagePinCodeStateImpl extends AuthPageState<AuthPage> {
 
   @override
   void changeProcessText(String text) {
+    if (_shaman) {
+      if (mounted) setState(() => _message = text);
+      return;
+    }
     dismissFlushBar(_authBar);
     _progressBar = createBar<void>(text, context, duration: null)..show(_key.currentContext!);
   }
 
   @override
   void hideProgressText() {
+    if (_shaman) {
+      if (mounted) setState(() => _message = null);
+      return;
+    }
     dismissFlushBar(_progressBar);
     _progressBar = null;
   }
@@ -165,6 +208,21 @@ class AuthPagePinCodeStateImpl extends AuthPageState<AuthPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_shaman) {
+      return Scaffold(
+        key: _key,
+        backgroundColor: SC.bg,
+        body: ShamanUnlockView(
+          pinLength: widget.authViewModel.pinLength,
+          busy: _busy,
+          error: _error,
+          message: _message,
+          title: widget.closable ? 'Confirm it\'s you' : 'Unlock Shaman',
+          onClose: widget.closable ? Navigator.of(context).pop : null,
+          onSubmit: (pin) => widget.authViewModel.auth(password: pin),
+        ),
+      );
+    }
     return Container(
       color: Theme.of(context).colorScheme.surface,
       child: Padding(
