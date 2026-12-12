@@ -18,6 +18,8 @@ const _supported = {WalletType.monero: LedgerAsset('XMR', 'Monero')};
 
 bool isLedgerSupported(WalletType type) => _supported.containsKey(type);
 
+LedgerAsset? ledgerAssetFor(WalletType type) => _supported[type];
+
 /// Stable id for a wallet: a hash of its primary address, so renaming the
 /// wallet doesn't split its lots. Stays on the device.
 String ledgerWalletKey(AnyWallet wallet) {
