@@ -147,6 +147,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'src/screens/dashboard/pages/nft_import_page.dart';
+import 'src/screens/shaman_ledger/shaman_ledger_page.dart';
+import 'package:cake_wallet/shaman/ui/shell.dart';
+import 'package:cake_wallet/shaman/ui/setup_page.dart';
+import 'package:cake_wallet/utils/device_info.dart';
 
 late RouteSettings currentRouteSettings;
 
@@ -171,6 +175,7 @@ Route<dynamic> createRoute(RouteSettings settings) {
 
   switch (settings.name) {
     case Routes.welcome:
+      if (DeviceInfo.instance.isDesktop) return MaterialPageRoute<void>(builder: (_) => const ShamanSetupPage());
       return MaterialPageRoute<void>(
         builder: (_) => CreatePinWelcomePage(
           SettingsStoreBase.walletPasswordDirectInput,
@@ -424,9 +429,11 @@ Route<dynamic> createRoute(RouteSettings settings) {
 
 
     case Routes.dashboard:
+      // Shaman: on desktop the main screen is Shaman's own frame (side menu,
+      // Portfolio, Transactions...). Cake's dashboard stays reachable below.
       return CupertinoPageRoute<void>(
           settings: settings,
-          builder: (_) => getIt.get<NewDashboard>());
+          builder: (_) => DeviceInfo.instance.isDesktop ? const ShamanShell() : getIt.get<NewDashboard>());
 
     case Routes.send:
       final args = settings.arguments as Map<String, dynamic>?;
@@ -624,6 +631,9 @@ Route<dynamic> createRoute(RouteSettings settings) {
       return handleRouteWithPlatformAwareness(
         (context) => getIt.get<ContactListPage>(),
       );
+
+    case Routes.shamanLedger:
+      return handleRouteWithPlatformAwareness((context) => ShamanLedgerPage());
 
     case Routes.pickerAddressBook:
       final args = settings.arguments as List<dynamic>;

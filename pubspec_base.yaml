@@ -18,6 +18,9 @@ dependencies:
       ref: 69b3276b090fa6ac01b4483ca3adca93a8e615be
   http: ^1.1.0
   path_provider: ^2.0.11
+  # Shaman Wallet tax ledger engine (dart:ffi), on every platform.
+  cw_shaman_ledger:
+    path: ./cw_shaman_ledger
   modal_bottom_sheet:
     git:
       url: https://github.com/cake-tech/modal_bottom_sheet
