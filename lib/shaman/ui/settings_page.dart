@@ -9,6 +9,7 @@ import 'package:cake_wallet/monero/monero.dart';
 import 'package:cake_wallet/reactions/wallet_connect.dart';
 import 'package:cake_wallet/shaman/ledger_store.dart';
 import 'package:cake_wallet/shaman/prices/apply_prices.dart';
+import 'package:cake_wallet/shaman/prices/kraken_history_download.dart';
 import 'package:cake_wallet/shaman/prices/kraken_prices.dart';
 import 'package:cake_wallet/shaman/ui/send_receive.dart';
 import 'package:cake_wallet/shaman/ui/shell.dart';
@@ -168,12 +169,12 @@ class _ShamanSettingsPageState extends State<ShamanSettingsPage> {
                         '${lastPriceError == null ? '' : ' Last try failed: $lastPriceError'}',
                 trailing: SButton(priceBusy ? 'Working…' : 'Download now', small: true, onPressed: off || priceBusy ? null : _downloadPrices),
               ),
+              _fullHistoryRow(off),
               _row(
-                'Full history from Kraken',
-                'Kraken publishes its full price history as files (search "Kraken downloadable historical OHLCVT data"). '
-                    'Download the ZIP, or just XMRUSD_1.csv, in Tor Browser, then import it here. Read on this device; nothing is sent.'
+                'Import a price file instead',
+                'Kraken\'s history ZIP or a single file like XMRUSD_1.csv that you downloaded yourself. Read on this device; nothing is sent.'
                     '${k.lastImportName == null ? '' : ' Last imported: ${k.lastImportName}.'}',
-                trailing: SButton('Import price file', small: true, onPressed: priceBusy ? null : _importPrices),
+                trailing: SButton('Import price file', small: true, onPressed: priceBusy || history.running ? null : _importPrices),
               ),
               if (priceMessage != null)
                 Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(priceMessage!, style: sBody(12.5, color: priceError ? SC.red : SC.green))),
@@ -181,6 +182,80 @@ class _ShamanSettingsPageState extends State<ShamanSettingsPage> {
           },
         ),
       );
+
+  KrakenHistoryDownload get history => KrakenHistoryDownload.instance;
+
+  Widget _fullHistoryRow(bool off) => ValueListenableBuilder(
+        valueListenable: history.status,
+        builder: (context, s, _) {
+          final done = history.fullDone;
+          if (s != null) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  Expanded(child: Text('Full history from Kraken', style: sBody(14, weight: FontWeight.w600))),
+                  SButton('Stop', small: true, onPressed: history.cancel),
+                ]),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(value: s.fraction, minHeight: 6, backgroundColor: SC.tile, color: SC.green),
+                ),
+                const SizedBox(height: 6),
+                Text(s.text, style: sBody(12.5, color: SC.textSoft)),
+                Text('You can keep using Shaman. Stopping keeps what\'s downloaded so far.', style: sBody(12, color: SC.muted)),
+              ]),
+            );
+          }
+          final quarters = history.quarters;
+          return _row(
+            'Full history from Kraken',
+            done == null
+                ? 'Every 1-minute price Kraken has, for every coin it lists, so the download says nothing about what you hold. '
+                    'About 10 GB in five parts from Kraken\'s website${off ? '' : ', through Tor when it\'s on'}. '
+                    'Needs about 12 GB free while it runs; only the Monero and daily prices are kept (a few MB). New quarters download on their own after this.'
+                : 'Downloaded ${_day(done)}.'
+                    '${quarters.isEmpty ? ' New quarters download on their own when Kraken releases them.' : ' Quarterly updates: ${quarters.join(', ')}.'}',
+            trailing: SButton(done == null ? 'Download full history' : 'Download again', small: true, primary: done == null && !off,
+                onPressed: off || priceBusy ? null : _downloadFullHistory),
+          );
+        },
+      );
+
+  Future<void> _downloadFullHistory() async {
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: SC.card,
+        title: Text('Download Kraken\'s full price history?', style: sMono(17)),
+        content: SizedBox(
+          width: 440,
+          child: Text(
+            'About 10 GB from assets.kraken.com${settings.fiatApiMode == FiatApiMode.torOnly ? ', only through Tor' : ', through Tor when it\'s on'}. '
+            'It can take hours over Tor. It needs about 12 GB of free space on this drive while it runs, and deletes the download when done.',
+            style: sBody(13.5, color: SC.textSoft),
+          ),
+        ),
+        actions: [
+          SButton('Cancel', small: true, onPressed: () => Navigator.pop(c, false)),
+          SButton('Download', small: true, primary: true, onPressed: () => Navigator.pop(c, true)),
+        ],
+      ),
+    );
+    if (go != true || !mounted) return;
+    setState(() => priceMessage = null);
+    try {
+      final summary = await history.downloadFull(torOnly: settings.fiatApiMode == FiatApiMode.torOnly);
+      final priced = await applyKrakenPrices(store);
+      priceMessage = '$summary\n$priced ${priced == 1 ? 'transaction' : 'transactions'} priced.';
+      priceError = false;
+    } catch (e) {
+      priceMessage = '$e';
+      priceError = true;
+    }
+    if (mounted) setState(() {});
+  }
 
   Future<void> _downloadPrices() async {
     setState(() {

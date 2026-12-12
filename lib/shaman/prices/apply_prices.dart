@@ -1,6 +1,7 @@
 import 'package:cake_wallet/di.dart';
 import 'package:cake_wallet/entities/fiat_api_mode.dart';
 import 'package:cake_wallet/shaman/ledger_store.dart';
+import 'package:cake_wallet/shaman/prices/kraken_history_download.dart';
 import 'package:cake_wallet/shaman/prices/kraken_prices.dart';
 import 'package:cake_wallet/store/settings_store.dart';
 import 'package:cw_shaman_ledger/cw_shaman_ledger.dart';
@@ -49,8 +50,12 @@ Future<void> refreshPricesIfDue({Duration every = const Duration(hours: 6)}) asy
       await applyKrakenPrices(getIt<ShamanLedgerStore>());
       return;
     }
-    await k.downloadLatest(torOnly: mode == FiatApiMode.torOnly);
+    final torOnly = mode == FiatApiMode.torOnly;
+    await k.downloadLatest(torOnly: torOnly);
     lastPriceError = null;
+    await applyKrakenPrices(getIt<ShamanLedgerStore>());
+    // After the full history: fetch each quarterly file once Kraken releases it.
+    await KrakenHistoryDownload.instance.downloadNextQuarter(torOnly: torOnly);
     await applyKrakenPrices(getIt<ShamanLedgerStore>());
   } catch (e) {
     lastPriceError = '$e';

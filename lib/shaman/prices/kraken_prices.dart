@@ -40,6 +40,9 @@ class KrakenPrices {
   /// The other assets' minute files are large and not used by the ledger yet.
   static const minuteFromZip = {'XMR'};
 
+  /// Older Kraken pair names, as used in some history files.
+  static const legacyPairs = {'XMR': 'XXMRZUSD', 'BTC': 'XXBTZUSD', 'ETH': 'XETHZUSD', 'ZEC': 'XZECZUSD', 'LTC': 'XLTCZUSD'};
+
   final changes = ValueNotifier<int>(0);
   final Map<String, _Series> _minute = {};
   final Map<String, _Series> _daily = {};
@@ -85,6 +88,13 @@ class KrakenPrices {
   }
 
   Future<void> _saveMeta() async => _file(await _folder(), 'meta.json').writeAsString(jsonEncode(_meta));
+
+  /// Saved state shared with the history download.
+  Map<String, dynamic> get meta => _meta;
+  Future<void> saveMeta() async {
+    await _saveMeta();
+    changes.value++;
+  }
 
   DateTime? get lastDownload => _meta['last_download'] == null ? null : DateTime.tryParse(_meta['last_download'] as String);
   String? get lastImportName => _meta['last_import'] as String?;
@@ -199,22 +209,16 @@ class KrakenPrices {
         wanted['${pair}_1440.csv'] = (symbol, 1440);
         if (minuteFromZip.contains(symbol)) wanted['${pair}_1.csv'] = (symbol, 1);
       }
-      final input = InputFileStream(path);
-      try {
-        final archive = ZipDecoder().decodeStream(input);
-        for (final f in archive.files) {
-          final base = f.name.split(RegExp(r'[\\/]')).last;
-          final hit = wanted[base];
-          if (hit == null || !f.isFile) continue;
-          final out = '${tmp.path}${Platform.pathSeparator}shaman_$base';
-          final os = OutputFileStream(out);
-          f.writeContent(os);
-          await os.close();
-          parts.add(await _importCsv(out, hit.$1, hit.$2));
-          File(out).deleteSync();
-        }
-      } finally {
-        await input.close();
+      // Kraken has used both short (XMRUSD) and long (XXMRZUSD) pair names.
+      for (final MapEntry(key: symbol, value: pair) in legacyPairs.entries) {
+        wanted['${pair}_1440.csv'] = (symbol, 1440);
+        if (minuteFromZip.contains(symbol)) wanted['${pair}_1.csv'] = (symbol, 1);
+      }
+      final tmpPath = tmp.path;
+      final found = await Isolate.run(() => _extractWanted(path, wanted, tmpPath));
+      for (final (out, symbol, interval) in found) {
+        parts.add(await _importCsv(out, symbol, interval));
+        File(out).deleteSync();
       }
       if (parts.isEmpty) throw const FormatException('No Kraken USD price files for the supported assets in that ZIP.');
     } else {
@@ -236,6 +240,11 @@ class KrakenPrices {
   Future<String> _importCsv(String path, String symbol, int interval) async {
     final series = await Isolate.run(() => _parseOhlcvt(path, interval));
     final added = _merge(interval == 1 ? _minute : _daily, symbol, series);
+    if (interval == 1 && series.length > 0) {
+      // How far the imported files reach, so the next quarterly file is known.
+      final prev = (_meta['file_through_$symbol'] as int?) ?? 0;
+      if (series.keys.last > prev) _meta['file_through_$symbol'] = series.keys.last;
+    }
     await _save(symbol);
     return '$symbol ${interval == 1 ? '1-minute' : 'daily'}: ${series.length} candles read, $added new';
   }
@@ -374,4 +383,27 @@ class _Series {
       yield (keys[i], values[i]);
     }
   }
+}
+
+/// Extracts the wanted entries of a (possibly very large) Kraken ZIP into
+/// [tmpDir], off the main thread. Returns (file, symbol, interval) for each.
+List<(String, String, int)> _extractWanted(String zip, Map<String, (String, int)> wanted, String tmpDir) {
+  final out = <(String, String, int)>[];
+  final input = InputFileStream(zip);
+  try {
+    final archive = ZipDecoder().decodeStream(input);
+    for (final f in archive.files) {
+      final base = f.name.split(RegExp(r'[\\/]')).last;
+      final hit = wanted[base];
+      if (hit == null || !f.isFile) continue;
+      final path = '$tmpDir${Platform.pathSeparator}shaman_$base';
+      final os = OutputFileStream(path);
+      f.writeContent(os);
+      os.closeSync();
+      out.add((path, hit.$1, hit.$2));
+    }
+  } finally {
+    input.closeSync();
+  }
+  return out;
 }
