@@ -56,6 +56,9 @@ class ShamanLedgerStore {
 
   Future<void> delete(String recordKey) => _box.delete('$_recordPrefix$recordKey');
 
+  /// The id [takeEventId] would return next, without reserving it (for previews).
+  Future<int> peekEventId() async => int.parse(_box.get(_nextIdKey) ?? '1');
+
   /// Reserves the next event id. Ids are never reused, so engine results stay matched to records.
   Future<int> takeEventId() async {
     final id = int.parse(_box.get(_nextIdKey) ?? '1');

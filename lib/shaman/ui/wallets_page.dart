@@ -2,6 +2,7 @@ import 'package:cake_wallet/core/auth_service.dart';
 import 'package:cake_wallet/di.dart';
 import 'package:cake_wallet/shaman/ui/shell.dart';
 import 'package:cake_wallet/shaman/ui/wallet_flows.dart';
+import 'package:cake_wallet/shaman/ui/import_history_page.dart';
 import 'package:cake_wallet/shaman/ledger_recorder.dart';
 import 'package:cake_wallet/shaman/ui/wallet_detail_page.dart';
 import 'package:cake_wallet/shaman/ui/tokens.dart';
@@ -63,10 +64,12 @@ class _WalletsPageState extends State<WalletsPage> {
     if (detail && appStore.wallet != null) {
       return WalletDetailPage(key: ValueKey(startWith), startWith: startWith, onBack: () => setState(() => detail = false));
     }
+    if (flow == 'import') return ImportHistoryPage(onClose: () => setState(() => flow = null));
     return Observer(builder: (_) {
       final wallet = appStore.wallet;
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SPageHeader('Wallets', trailing: [
+          SButton('Import history', small: true, onPressed: () => setState(() => flow = 'import')),
           SButton('Add existing wallet', small: true, primary: flow == 'add', onPressed: () => setState(() => flow = 'add')),
           SButton('Create new wallet', small: true, primary: flow != 'add', onPressed: () => setState(() => flow = 'create')),
         ]),
@@ -137,8 +140,8 @@ class _WalletsPageState extends State<WalletsPage> {
             if (error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(error!, style: sBody(12.5, color: SC.red))),
             const Divider(height: 1, color: SC.border),
             const SizedBox(height: 12),
-            Text('Monero transactions are recorded in your tax ledger as the wallet syncs. Other chains, '
-                'watch-only wallets and history import come later.', style: sBody(12.5, color: SC.muted)),
+            Text('Monero transactions are recorded in your tax ledger as the wallet syncs. Use Import history '
+                'to bring in a Monero wallet\'s past transactions. Other chains come later.', style: sBody(12.5, color: SC.muted)),
           ]),
         ),
       ]);

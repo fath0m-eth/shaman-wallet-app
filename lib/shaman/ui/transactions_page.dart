@@ -2,11 +2,14 @@ import 'package:cake_wallet/di.dart';
 import 'package:cake_wallet/shaman/ledger_recorder.dart';
 import 'package:cake_wallet/shaman/ledger_snapshot.dart';
 import 'package:cake_wallet/shaman/ledger_store.dart';
+import 'package:cake_wallet/shaman/tax_export.dart';
 import 'package:cake_wallet/shaman/ui/shell.dart';
 import 'package:cake_wallet/shaman/ui/tokens.dart';
-import 'package:cake_wallet/src/screens/shaman_ledger/shaman_ledger_page.dart' show ClassifyDialog;
+import 'package:cake_wallet/shaman/ui/record_editor_page.dart';
 import 'package:cake_wallet/store/app_store.dart';
 import 'package:cw_shaman_ledger/cw_shaman_ledger.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 
 /// Personal tax Transactions (design: Ledger.dc.html): year totals, the
@@ -20,6 +23,41 @@ class TransactionsPage extends StatefulWidget {
 
 class _TransactionsPageState extends State<TransactionsPage> {
   final store = getIt<ShamanLedgerStore>();
+  bool exporting = false;
+
+  /// Transaction open in the editor page instead of the list.
+  WalletTxRecord? editing;
+
+  Future<void> _export(LedgerSnapshot snap) async {
+    final dir = await FilePicker.platform.getDirectoryPath(dialogTitle: 'Choose where to save the ${snap.year} tax files');
+    if (dir == null || !mounted) return;
+    setState(() => exporting = true);
+    List<String> files = const [];
+    String? error;
+    try {
+      files = await writeTaxExports(snap, dir);
+    } catch (e) {
+      error = '$e';
+    }
+    if (!mounted) return;
+    setState(() => exporting = false);
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: SC.card,
+        title: Text(error == null ? 'Saved ${files.length} files' : 'Couldn\'t save the files', style: sMono(17)),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (error != null) Text(error, style: sBody(13, color: SC.red)),
+          for (final p in files) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(p.split(RegExp(r'[\\/]')).last, style: sMono(12.5, weight: FontWeight.w400))),
+          if (error == null) ...[const SizedBox(height: 8), Text('In $dir', style: sBody(12, color: SC.muted))],
+        ]),
+        actions: [
+          if (error == null) SButton('Open folder', small: true, onPressed: () => launchUrl(Uri.file(dir))),
+          SButton('Done', small: true, primary: true, onPressed: () => Navigator.pop(c)),
+        ],
+      ),
+    );
+  }
   int year = DateTime.now().year;
 
   static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -38,6 +76,19 @@ class _TransactionsPageState extends State<TransactionsPage> {
       );
 
   Widget _build(BuildContext context, LedgerSnapshot snap) {
+    final e = editing;
+    if (e != null) {
+      return RecordEditorPage(
+        key: ValueKey(e.key),
+        record: e,
+        transfer: snap.build.transfers.contains(e.key),
+        snap: snap,
+        onDone: (updated) async {
+          setState(() => editing = null);
+          if (updated != null) await store.put(updated);
+        },
+      );
+    }
     final years = {DateTime.now().year, ...snap.records.map((r) => r.at.year)}.toList()..sort((a, b) => b - a);
     final review = _reviewCard(snap);
     final export = _exportCard(snap);
@@ -217,10 +268,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
         SizedBox(
           width: double.infinity,
           child: SButton(
-            n > 0 ? 'Resolve $n ${n == 1 ? 'item' : 'items'} to export' : 'Export files · not built yet',
-            onPressed: null,
+            n > 0 ? 'Resolve $n ${n == 1 ? 'item' : 'items'} to export' : (exporting ? 'Exporting…' : 'Export ${snap.year} files'),
+            primary: n == 0 && snap.exportReady,
+            onPressed: n == 0 && snap.exportReady && !exporting ? () => _export(snap) : null,
           ),
         ),
+        const SizedBox(height: 8),
+        Text('Buying exports (\$9.99 per tax year) isn\'t built yet, so exporting is free in this test build.',
+            style: sBody(11.5, color: SC.muted)),
         const SizedBox(height: 12),
         Text('Draft figures from your local ledger. Not tax advice; have a tax professional review before filing.',
             style: sBody(11.5, color: SC.muted)),
@@ -323,14 +378,9 @@ class _TransactionsPageState extends State<TransactionsPage> {
     return '${_months[l.month - 1]} ${l.day.toString().padLeft(2, '0')}';
   }
 
-  Future<void> _edit(WalletTxRecord r, {TxClass? preset}) async {
+  /// Opens the transaction page (Enter a missing price / Edit transaction).
+  void _edit(WalletTxRecord r, {TxClass? preset}) {
     if (preset != null) r.classification = preset;
-    final transfer = buildLedger(store.records).transfers.contains(r.key);
-    final updated = await showDialog<WalletTxRecord>(context: context, builder: (_) => ClassifyDialog(record: r, transfer: transfer));
-    if (updated != null) {
-      await store.put(updated);
-    } else {
-      setState(() {}); // drop the unsaved preset
-    }
+    setState(() => editing = r);
   }
 }
