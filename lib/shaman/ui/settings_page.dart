@@ -54,8 +54,6 @@ class _ShamanSettingsPageState extends State<ShamanSettingsPage> {
         ]),
         _section('Data', [
           _row('Ledger', 'Your transaction records, classifications, prices and memos are stored encrypted on this device only.'),
-          _row('All wallet settings', 'Everything else from the underlying Cake Wallet screens.',
-              trailing: SButton('Classic wallet screen', small: true, onPressed: () => Navigator.of(context).pushNamed(Routes.shamanClassicDashboard))),
         ]),
       ]);
 

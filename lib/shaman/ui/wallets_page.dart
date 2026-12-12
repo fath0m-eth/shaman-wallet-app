@@ -58,7 +58,6 @@ class _WalletsPageState extends State<WalletsPage> {
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   SButton('Send', primary: true, onPressed: () => _sheet(getIt.get<NewSendPage>(param1: SendPageParams(unspentCoinType: UnspentCoinType.nonMweb)))),
                   SButton('Receive', onPressed: () => _sheet(getIt.get<NewReceivePage>(param1: false))),
-                  SButton('Classic wallet screen', onPressed: () => Navigator.of(context).pushNamed(Routes.shamanClassicDashboard)),
                 ]),
               ]),
             ),

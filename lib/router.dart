@@ -433,9 +433,6 @@ Route<dynamic> createRoute(RouteSettings settings) {
           settings: settings,
           builder: (_) => DeviceInfo.instance.isDesktop ? const ShamanShell() : getIt.get<NewDashboard>());
 
-    case Routes.shamanClassicDashboard:
-      return CupertinoPageRoute<void>(settings: settings, builder: (_) => getIt.get<NewDashboard>());
-
     case Routes.send:
       final args = settings.arguments as Map<String, dynamic>?;
       final initialPaymentRequest = args?['paymentRequest'] as PaymentRequest?;
