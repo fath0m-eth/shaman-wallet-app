@@ -25,6 +25,20 @@ class ShamanShellState extends State<ShamanShell> {
 
   void go(ShamanSection s) => setState(() => section = s);
 
+  /// Flow the Wallets page opens with: 'create' or 'add'. Taken once.
+  String? walletsFlow;
+
+  void openWalletFlow(String flow) => setState(() {
+        walletsFlow = flow;
+        section = ShamanSection.wallets;
+      });
+
+  String? takeWalletsFlow() {
+    final f = walletsFlow;
+    walletsFlow = null;
+    return f;
+  }
+
   void setBusiness(bool value) => setState(() => business = value);
 
   static const _items = [

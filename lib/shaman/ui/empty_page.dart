@@ -1,4 +1,3 @@
-import 'package:cake_wallet/routes.dart';
 import 'package:cake_wallet/shaman/ui/shell.dart';
 import 'package:cake_wallet/shaman/ui/tokens.dart';
 import 'package:flutter/material.dart';
@@ -77,8 +76,8 @@ class PortfolioWelcome extends StatelessWidget {
         heading: 'Welcome to Shaman Wallet',
         body: 'Add your first wallet to see your balances, cost basis and gains. Create a new one, or bring in a wallet you already use.',
         actions: [
-          SButton('Create new wallet', primary: true, onPressed: () => Navigator.of(context).pushNamed(Routes.newWalletType)),
-          SButton('Add existing wallet', onPressed: () => Navigator.of(context).pushNamed(Routes.restoreOptions, arguments: false)),
+          SButton('Create new wallet', primary: true, onPressed: () => ShamanShell.of(context)?.openWalletFlow('create')),
+          SButton('Add existing wallet', onPressed: () => ShamanShell.of(context)?.openWalletFlow('add')),
         ],
         steps: const [
           ('Add a wallet', 'New, or from a recovery phrase you already have.'),

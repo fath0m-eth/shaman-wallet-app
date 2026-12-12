@@ -1,6 +1,7 @@
 import 'package:cake_wallet/core/auth_service.dart';
 import 'package:cake_wallet/di.dart';
-import 'package:cake_wallet/routes.dart';
+import 'package:cake_wallet/shaman/ui/shell.dart';
+import 'package:cake_wallet/shaman/ui/wallet_flows.dart';
 import 'package:cake_wallet/shaman/ledger_recorder.dart';
 import 'package:cake_wallet/shaman/ui/wallet_detail_page.dart';
 import 'package:cake_wallet/shaman/ui/tokens.dart';
@@ -14,8 +15,8 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 
 /// Wallets (design: Wallets.dc.html). Lists the wallets on this device; the
 /// open one leads to its Wallet page (WalletDetail.dc.html) with Send and
-/// Receive. Creating and adding wallets still use Cake Wallet's screens until
-/// the designed three-step flows are built.
+/// Receive. Create new wallet and Add existing wallet open as three-step
+/// panels at the top (wallet_flows.dart).
 class WalletsPage extends StatefulWidget {
   const WalletsPage({super.key});
 
@@ -33,10 +34,23 @@ class _WalletsPageState extends State<WalletsPage> {
   String? loading;
   String? error;
 
+  /// Create or add flow open at the top of the page.
+  String? flow;
+
+  void _closeFlow({bool open = false}) => setState(() {
+        flow = null;
+        if (open) {
+          list.updateList();
+          detail = true;
+          startWith = null;
+        }
+      });
+
   @override
   void initState() {
     super.initState();
     list.updateList();
+    flow = ShamanShell.of(context)?.takeWalletsFlow();
   }
 
   void _open([String? panel]) => setState(() {
@@ -53,9 +67,17 @@ class _WalletsPageState extends State<WalletsPage> {
       final wallet = appStore.wallet;
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SPageHeader('Wallets', trailing: [
-          SButton('Add existing wallet', small: true, onPressed: () => Navigator.of(context).pushNamed(Routes.restoreOptions, arguments: false)),
-          SButton('Create new wallet', small: true, primary: true, onPressed: () => Navigator.of(context).pushNamed(Routes.newWalletType)),
+          SButton('Add existing wallet', small: true, primary: flow == 'add', onPressed: () => setState(() => flow = 'add')),
+          SButton('Create new wallet', small: true, primary: flow != 'add', onPressed: () => setState(() => flow = 'create')),
         ]),
+        if (flow == 'create') ...[
+          CreateWalletPanel(key: const ValueKey('create'), onClose: _closeFlow, onOpenWallet: () => _closeFlow(open: true)),
+          const SizedBox(height: 24),
+        ],
+        if (flow == 'add') ...[
+          AddWalletPanel(key: const ValueKey('add'), onClose: _closeFlow, onOpenWallet: () => _closeFlow(open: true)),
+          const SizedBox(height: 24),
+        ],
         if (wallet != null)
           InkWell(
             borderRadius: BorderRadius.circular(16),
