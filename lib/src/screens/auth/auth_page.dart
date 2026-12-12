@@ -136,7 +136,9 @@ class AuthPagePinCodeStateImpl extends AuthPageState<AuthPage> {
         return;
       }
 
-      if (widget.authViewModel.isBiometricalAuthenticationAllowed) {
+      // Shaman: on desktop the app always asks for the PIN or password at launch
+      // (checkKeychainRestored marks the launch login); no silent Windows Hello unlock.
+      if (widget.authViewModel.isBiometricalAuthenticationAllowed && !(_shaman && widget.checkKeychainRestored)) {
         await Future<void>.delayed(Duration(milliseconds: 100));
         await widget.authViewModel.biometricAuth();
       }
