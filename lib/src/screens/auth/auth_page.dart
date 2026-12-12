@@ -4,6 +4,7 @@ import 'package:another_flushbar/flushbar.dart';
 import 'package:cake_wallet/new-ui/widgets/modern_button.dart';
 import 'package:cake_wallet/shaman/ui/tokens.dart';
 import 'package:cake_wallet/shaman/ui/unlock_view.dart';
+import 'package:cake_wallet/shaman/unlock_secret.dart';
 import 'package:cake_wallet/utils/device_info.dart';
 import "package:cake_wallet/src/widgets/alert_with_two_actions.dart";
 import 'package:cake_wallet/utils/show_bar.dart';
@@ -70,7 +71,7 @@ class AuthPagePinCodeStateImpl extends AuthPageState<AuthPage> {
         _error = state.error;
       } else if (state is FailureState) {
         _busy = false;
-        _error = state.error == S.current.auth_store_incorrect_password ? 'Wrong PIN. Try again.' : state.error;
+        _error = state.error == S.current.auth_store_incorrect_password ? 'That doesn\'t match. Try again.' : state.error;
       }
     });
   }
@@ -219,7 +220,11 @@ class AuthPagePinCodeStateImpl extends AuthPageState<AuthPage> {
           message: _message,
           title: widget.closable ? 'Confirm it\'s you' : 'Unlock Shaman',
           onClose: widget.closable ? Navigator.of(context).pop : null,
-          onSubmit: (pin) => widget.authViewModel.auth(password: pin),
+          onSubmit: (secret, isPassword) async {
+            // A correct password stands in for the PIN; a wrong one counts as a failed try.
+            final pin = isPassword ? await ShamanUnlockSecret.pinFor(secret) : null;
+            await widget.authViewModel.auth(password: pin ?? secret);
+          },
         ),
       );
     }
